@@ -525,6 +525,11 @@ final class Pictau_CSP_Manager {
 		$own_domains_suffix = '' !== $own_domains ? ' ' . $own_domains : '';
 		$media_path_regex = $this->get_media_upload_path_regex();
 
+		$fluent_booking_assets_regex = $this->get_fluent_booking_assets_path_regex();
+		$fluent_booking_setenvif     = null !== $fluent_booking_assets_regex
+			? "SetEnvIf Request_URI \"^{$fluent_booking_assets_regex}\" pct_public_media\n"
+			: '';
+
 		return <<<CSP
 # CSP por defecto del tema pictau — dominios confirmados en el código: YouTube y Vimeo
 # (embeds de vídeo), Google Tag Manager (lo inyecta el gestor de cookies del sitio) y GA4
@@ -576,11 +581,15 @@ final class Pictau_CSP_Manager {
 # en macOS...) bloquee la imagen con el icono de "no cargada" al embeberla desde un origen
 # distinto (el propio webmail), aunque el fichero se sirva perfectamente por HTTP
 # (detectado en producción de qlikparapymes, 2026-08-31).
+# Mismo caso con los assets propios del plugin fluent-booking (wp-content/plugins/fluent-booking/assets/),
+# p.ej. los iconos de "Añadir al calendario" del email de confirmación de reserva —
+# viven fuera del directorio de medios, así que necesitan su propia línea SetEnvIf
+# (detectado en producción de balanzia, 2026-09-28; ver get_fluent_booking_assets_path_regex()).
 <IfModule mod_headers.c>
 SetEnvIf Request_URI "^/wp-admin" csp_admin
 SetEnvIf Request_URI "^/wp-login\\.php" csp_admin
 SetEnvIf Request_URI "^{$media_path_regex}" pct_public_media
-
+{$fluent_booking_setenvif}
 # Publico
 Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://challenges.cloudflare.com{$own_domains_suffix}; style-src 'self' 'unsafe-inline'{$own_domains_suffix}; img-src 'self' data: https://i.ytimg.com https://secure.gravatar.com https://www.googletagmanager.com https://www.google.com https://*.doubleclick.net{$own_domains_suffix}; font-src 'self' data:{$own_domains_suffix}; connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://www.google.com https://*.doubleclick.net https://www.googleadservices.com https://www.google.es; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';" env=!csp_admin
 
@@ -639,6 +648,33 @@ CSP;
 		// Escapamos los metacaracteres de regex de Apache (ap_regcomp, sintaxis POSIX
 		// extendida): la ruta es texto literal, no un patrón.
 		return preg_replace( '/([.^$*+?()\[\]{}|\\\\])/', '\\\\$1', $path );
+	}
+
+	/**
+	 * Ruta de los assets de imagen que el plugin fluent-booking sirve desde su
+	 * propia carpeta (p.ej. los iconos de "Añadir al calendario" del email de
+	 * confirmación de reserva: g-icon.png, ol-icon.png, msoffice.png, ics.png,
+	 * check-mark.png). Igual que el directorio de subida de medios (ver
+	 * get_media_upload_path_regex() y el comentario en get_default_template()),
+	 * necesitan Cross-Origin-Resource-Policy "cross-origin": el cliente de correo
+	 * del destinatario los embebe desde su propio origen (Outlook Web…), y
+	 * "same-origin" los bloquea aunque el fichero se sirva perfectamente por HTTP
+	 * (detectado en producción de balanzia, 2026-09-28). A diferencia del
+	 * directorio de medios, esta ruta no depende de wp_upload_dir() — la fija el
+	 * propio plugin — así que solo se añade si fluent-booking está activo.
+	 */
+	private function get_fluent_booking_assets_path_regex(): ?string {
+		if ( ! class_exists( '\FluentBooking\App\Services\Helper' ) ) {
+			return null;
+		}
+
+		$path = wp_parse_url( plugins_url( 'fluent-booking/assets/' ), PHP_URL_PATH );
+
+		if ( ! $path ) {
+			return null;
+		}
+
+		return preg_replace( '/([.^$*+?()\[\]{}|\\\\])/', '\\\\$1', trailingslashit( $path ) );
 	}
 
 	// =========================================================================
