@@ -57,6 +57,32 @@ const shuffle = arr => {
 	return shuffled
 }
 
+const splitAccessible = (el, options) => {
+	const source = el.cloneNode(true)
+	source.querySelectorAll('br').forEach(br => br.replaceWith(' '))
+	const text = source.textContent.trim().replace(/\s+/g, ' ')
+	const split = new SplitType(el, options)
+	const pieces = split.lines?.length ? split.lines : split.words?.length ? split.words : split.chars
+	pieces?.forEach(piece => piece.setAttribute('aria-hidden', 'true'))
+
+	const srText = document.createElement('span')
+	srText.textContent = text
+	Object.assign(srText.style, {
+		position: 'absolute',
+		width: '1px',
+		height: '1px',
+		padding: '0',
+		margin: '-1px',
+		overflow: 'hidden',
+		clip: 'rect(0, 0, 0, 0)',
+		whiteSpace: 'nowrap',
+		border: '0',
+	})
+	el.append(srText)
+
+	return split
+}
+
 document.addEventListener('DOMContentLoaded', () => {
 	const attributeId = 'anim_any'
 	const headerToAnim = document.querySelectorAll(`[data-${attributeId}]`)
@@ -373,7 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 
 			if (this.whattoanim !== 'self') {
-				this.typeSplit = new SplitType(this.header, {
+				this.typeSplit = splitAccessible(this.header, {
 					tagName: 'span',
 				})
 
@@ -428,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		setClippedFromBottom = () => {
-			this.typeSplit = new SplitType(this.header, {
+			this.typeSplit = splitAccessible(this.header, {
 				tagName: 'span',
 			})
 
@@ -458,7 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		setClippedFromLeft = () => {
-			this.typeSplit = new SplitType(this.header, {
+			this.typeSplit = splitAccessible(this.header, {
 				tagName: 'span',
 			})
 
@@ -521,7 +547,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		setClippedFromTop = () => {
-			this.typeSplit = new SplitType(this.header, {
+			this.typeSplit = splitAccessible(this.header, {
 				tagName: 'span',
 			})
 
@@ -584,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		setBlurInAnimation = () => {
-			this.typeSplit = new SplitType(this.header, {
+			this.typeSplit = splitAccessible(this.header, {
 				tagName: 'span',
 			})
 
@@ -854,6 +880,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const cursor = document.createElement('span')
 			cursor.textContent = this.cursorChar
 			cursor.style.display = 'inline-block'
+			cursor.setAttribute('aria-hidden', 'true')
 			this.header.appendChild(cursor)
 
 			// Arranca oculto explícitamente: un gsap.to() sin fromTo captura como
@@ -1168,7 +1195,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		setTypewriter = () => {
-			this.typeSplit = new SplitType(this.header, {
+			this.typeSplit = splitAccessible(this.header, {
 				tagName: 'span',
 			})
 
@@ -1198,7 +1225,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		setReveal = () => {
-			this.typeSplit = new SplitType(this.header, {
+			this.typeSplit = splitAccessible(this.header, {
 				tagName: 'span',
 			})
 
@@ -1220,7 +1247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		setZoomBounceWords = () => {
-			this.typeSplit = new SplitType(this.header, {
+			this.typeSplit = splitAccessible(this.header, {
 				tagName: 'span',
 			})
 

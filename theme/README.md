@@ -1304,6 +1304,10 @@ En el editor Gutenberg: panel **Atributos HTML** → preset **Anim Any**.
 | `cyclecontentinline` | Como `cyclecontent`, pero para ciclos de texto inline (sigue a otro texto en la misma línea), con split por word/char. Ver sección dedicada más abajo |
 | `typewriter` | Revela los chars uno a uno tipo máquina de escribir, con cursor parpadeante. Params: `data-anim_any_cursorchar` (default `\|`), `data-anim_any_cursorblink` (default 0.5s). También reutilizable como `data-anim_any_cyclecontentanim="typewriter"` dentro de `cyclecontentinline` |
 
+### Accesibilidad del texto partido
+
+Cuando el texto se parte con SplitType (`whattoanim` ≠ `self`, o en las animaciones que siempre lo parten), el helper `splitAccessible()` marca las líneas generadas con `aria-hidden="true"` y añade al final del elemento un `<span>` visualmente oculto con el texto original completo (los `<br>` se convierten en espacios). Así los lectores de pantalla leen la frase entera y bien espaciada, y la animación no cambia. El cursor de `typewriter` también lleva `aria-hidden="true"`. No se aplica a los hijos de `cyclecontent`/`cyclecontentinline`.
+
 ### Encadenamiento (`nextanim`)
 
 ```
