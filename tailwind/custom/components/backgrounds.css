@@ -213,9 +213,6 @@
 		transform-style: preserve-3d;
 		transform-origin: center;
 	}
-
-	&.plane-horizontal {
-	}
 }
 
 [class*="perspective-rotate"] {
