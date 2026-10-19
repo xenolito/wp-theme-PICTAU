@@ -754,6 +754,10 @@ a:has(> .hide-mobile) {
 	@apply hidden md:flex;
 }
 
+.hidden {
+	display: none !important;
+}
+
 .hide-mobile {
 	@apply hidden md:flex;
 }
