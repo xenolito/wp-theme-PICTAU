@@ -1,0 +1,426 @@
+---
+title: "BALANZIA — Libro de estilo"
+subtitle: "Línea de diseño y guía de implementación de la web"
+lang: es-ES
+date: 2026-11-29
+---
+
+# Balanzia
+
+Libro de estilo de la web de BALANZIA, la plataforma que genera informes financieros profesionales. Está escrito para los equipos de diseño y desarrollo que crean o mantienen páginas, landings y piezas digitales de la marca.
+
+> **Fuente.** Lo he extraído del tema WordPress `pictau` 7.21.0 (CSS fuente en `tailwind/custom/components/`) y lo he contrastado con los estilos computados de la web publicada (noviembre de 2026). Los valores son los reales del código. Donde el código y la web no coinciden, manda lo que se ve, y lo indico.
+
+## Principios
+
+1. **Claridad antes que adorno.** El producto son informes que explican una empresa, y la web habla igual: titulares grandes, frases cortas y mucho espacio.
+2. **Un acento, bien usado.** El naranja es la marca. Va en la idea clave del titular, en el botón y en el eyebrow, y casi en nada más.
+3. **Ritmo por bloques.** Las páginas se componen alternando secciones crema, blancas, oscuras y, de forma puntual, naranjas. El contraste entre bloques sustituye a las sombras.
+4. **Geometría recta.** Sin radios en botones, cards ni secciones. El logotipo, de trazo fino y continuo, aporta la parte orgánica.
+
+## Logotipo
+
+Wordmark `BALANZIA` en trazo monolínea con terminaciones redondeadas. Hay tres versiones en la carpeta `logos/`:
+
+![Logotipo naranja](logos/balanzia-logo-orange.svg)
+
+
+| Versión | Uso |
+| --- | --- |
+| Naranja `#ff6f00` | Principal, sobre blanco o crema (cabecera) |
+| Blanco | Sobre fondos oscuros, imagen o naranja (footer, hero) |
+| Gris `#343434` | Documentos monocromos y cuando el naranja ya está muy presente |
+
+- Ancho en cabecera: 190px en desktop y 160px en móvil. En el footer, el doble.
+- Deja alrededor un margen libre igual, como mínimo, a la altura del logotipo.
+- No lo deformes, no le pongas sombra ni lo pintes en degradado.
+
+## Color
+
+El sistema tiene **dos temas** (claro y oscuro) que se aplican **por sección**, no a toda la página. Cada token de **Colores** tiene un valor para cada tema.
+
+**Marca**
+- `primary` `#ff6f00`: naranja BALANZIA. Botones, `<em>` en titulares, eyebrows, links, foco de formularios, iconos y bloques de llamada.
+- `navy` `#315d9e`: secundario. Aparece en el vídeo y en las capturas de dashboards, y casi nunca en la interfaz.
+
+**Neutros**: cálidos y nunca negro puro.
+- `surface` crema `#f7f5f0` en claro y `#252525` en oscuro.
+- `surface-alt` blanco para respirar entre cremas; en oscuro, blanco al 9% para las cards.
+- `ink` `#343434` para títulos y texto; en oscuro, blanco.
+- `highlight` `#100f0f` para el hover de botón en tema claro.
+
+**Proporción orientativa por página:** ~60% neutros claros, ~30% oscuro, ~10% naranja. Los dashboards azules de las capturas de producto ya aportan color: no añadas más tonos.
+
+### Accesibilidad del color (pendiente)
+
+He revisado los pares de contraste que usa hoy la web (WCAG 2.2). Lo documento tal cual y lo marco como pendiente de decisión:
+
+| Par | Contraste | Estado |
+| --- | --- | --- |
+| `ink` sobre crema | 11.4:1 | ✅ AA/AAA |
+| Blanco sobre `#252525` | 15.3:1 | ✅ |
+| Naranja sobre `#252525` | 5.5:1 | ✅ AA |
+| Naranja sobre blanco | 2.8:1 | ⚠ No llega a 3:1, ni en texto grande |
+| Naranja sobre crema | 2.6:1 | ⚠ Ídem |
+| Blanco sobre naranja (botón) | 2.8:1 | ⚠ Botón primario por debajo de AA |
+
+**Recomendación:** decidir con marca una de estas dos vías. Una es un naranja de texto más oscuro, solo para texto y botón sobre claro (debe dar ≥4.5:1). La otra es pasar el texto del botón a `cta` (#211e1c sobre naranja da 5.9:1; el `ink` #343434 se queda en 4.47:1, justo por debajo). Mientras no se decida, el naranja sobre claro solo se usa en titulares de 32px o más en negrita, nunca en párrafos ni en enlaces sueltos.
+
+## Tipografía
+
+**Outfit**, una sans geométrica, es la única familia. Se autoaloja en woff2 con los pesos **400 y 700**. Fallback: Helvetica, Arial.
+
+- **Titulares**: 700, tracking −0.02em, interlineado muy cerrado (~0.92 en h1/h2) y `text-wrap: balance`. Los tamaños son fluidos con `clamp()`; en **Tipografía** está el máximo en desktop y en cada estilo, la fórmula.
+- **Patrón firma**: frase en `ink` con la idea clave en `<em>` naranja (sin cursiva). Una frase resaltada por titular.
+  > La plataforma que *genera informes financieros profesionales*
+- **Eyebrow**: en MAYÚSCULAS y naranja, encima del titular, a menudo como pregunta ("¿QUÉ ES BALANZIA?").
+- **Párrafo**: 18px máx., interlineado 1.4. El `<strong>` (700) marca los conceptos clave.
+- **Navegación y etiquetas**: MAYÚSCULAS con tracking amplio (0.3ch en el menú, 0.05ch en h4).
+- ⚠ El CSS pide peso 300 en párrafos, h4 y eyebrows, y 500 en el footer, pero esos ficheros no se cargan y el navegador los pinta a 400. Este libro recoge lo que se ve. Si se quiere un texto más ligero, hay que añadir los woff2 de 300 y 500.
+
+## Layout y espaciado
+
+- Contenido a **1500px** como máximo, con padding lateral fluido `clamp(1rem, 5.5vw, 8rem)`.
+- Las secciones llevan mucho aire: `clamp(5rem, 15vw, 10rem)` arriba y abajo.
+- En el editor, el texto de bloques va a 40rem (60rem en alineación ancha) y los posts a 50rem.
+- Cards: padding `clamp(2rem, 5vw, 3rem)`; el gap entre ellas es el mismo valor.
+- Cabecera de 60px (45px en móvil), más 50px de top-bar opcional.
+- Rejillas `auto-fit` (por ejemplo, en el footer `minmax(240px, auto)`) y container queries en precios y footer.
+
+## Forma y profundidad
+
+- **Radio 0** en todo (`radius-none`). Solo hay dos excepciones: inputs a 6px e iconos circulares de contacto.
+- Bordes de **1px al 10%** en cards y **2px** en botones e inputs.
+- Las sombras son mínimas: solo en el botón (pequeña, crece en hover) y en los megamenús (muy difusa).
+- La profundidad la dan el cambio de tema de sección, los overlays negros sobre imagen o vídeo y las capturas de producto en perspectiva.
+
+## Movimiento
+
+- Transición estándar: **300ms `cubic-bezier(0.2, 1, 0.3, 1)`**, con salida rápida y frenada larga.
+- Botón: escala ×1.1 en hover. En el menú, ×1.02.
+- Links de contenido: un subrayado crece desde el centro y la opacidad baja a 0.6.
+- A nivel de página: aparición por scroll (GSAP ScrollTrigger), titulares que entran por palabras o letras, contadores animados en cifras, smooth scroll (Lenis) y una red de puntos WebGL de fondo en el footer.
+- Respeta `prefers-reduced-motion` en cualquier animación nueva.
+- **Usa siempre los módulos del tema antes que código nuevo:** `animation_any.js` (`data-anim_any`) para texto y bloques, y el contador, el marquee, el scroll horizontal o los carruseles para lo demás. El detalle está en *Implementación en WordPress › Animaciones*.
+
+## Iconografía
+
+Hay una fuente propia, **pictauicons** (`.pcticon-*`), con glifos de línea sólida tipo Font Awesome: check, sobre, teléfono, marcador, redes sociales y flechas. Va al tamaño del texto y en `primary` o en el color del texto. Para iconos de producto o ilustración se usan SVG de trazo fino, coherentes con el logotipo.
+
+## Voz y contenido
+
+- Español peninsular, directo y orientado al beneficio: "Entiende tu empresa con claridad".
+- Frases cortas. Conceptos clave en negrita: **rentabilidad, equilibrio, valor, riesgos y capacidad de crecimiento**.
+- CTAs como verbo + objeto: "Reservar demo", "Ver ejemplo de informe".
+- La marca se escribe **BALANZIA** en mayúsculas dentro del texto.
+
+## Qué no usar
+
+En el código del tema hay restos de la plantilla base y de otros proyectos. **No forman parte de la marca:**
+
+- La paleta de `theme.json` (rojo `#b91c1c`, verde `#15803d`, azul `#0369a1`), que viene de la plantilla `_tw`.
+- La escala `brand-*` de Tailwind (verde agua `#27b294`…), los degradados `gradient-A` y `gradient-footer*` (rosa/rojo), `--heading-gradient` (cian/rosa) y `shadow-card` (rojo).
+- Degradados nuevos, sombras grandes o esquinas redondeadas.
+
+## Componentes
+
+Los ejemplos en vivo están en la versión navegable del libro de estilo. Aquí van las reglas de cada componente y la clase de WordPress que lo genera.
+
+### Button
+
+Botón rectangular de borde 2px y sin radio. Es la única acción de la marca: naranja sólido en tema claro y blanco con texto naranja en tema oscuro.
+
+**En WordPress:** bloque Botón de Gutenberg (`.wp-block-button > .wp-element-button`). Estilo outline: clase `outline` en el bloque. Tamaño grande: clase `big`. El icono es opcional: un SVG dentro del botón lo coloca a la derecha con un hueco de 1.5ch. Las variantes `pdf`, `pdf-before` y `download` las añade un hook de `utilities.php`.
+
+| Propiedad | Valor |
+| --- | --- |
+| Fondo / texto | `button-bg` / `button-text` (cambian solos con el tema de sección) |
+| Borde | `border-control` (2px), mismo color que el fondo |
+| Padding | `space-button-y` × `space-button-x` (1.3ch × 2.5ch) |
+| Radio | `radius-none` |
+| Sombra | `shadow-button` → `shadow-button-hover` |
+| Hover | `scale: 1.1`, fondo `highlight` (casi negro en claro, naranja en oscuro), 300ms `cubic-bezier(0.2, 1, 0.3, 1)` |
+
+**Reglas**
+- Un solo botón primario por bloque. Si hay dos acciones, la segunda va en outline.
+- Texto corto, como verbo + objeto: "Reservar demo" o "Ver ejemplo de informe".
+- Dentro de `.wp-block-buttons` los botones se separan 2rem en horizontal y tienen un ancho máximo de 380px.
+- ⚠ El texto blanco sobre naranja tiene un contraste de 2.8:1 y no cumple WCAG AA. Ver README › Accesibilidad.
+
+### Header
+
+Cabecera fina y blanca, con el logotipo naranja a la izquierda y la navegación en mayúsculas muy espaciadas a la derecha. Hay un único CTA sólido.
+
+**En WordPress:** `template-parts/layout/header-content.php`. Menús `menu-1` (desktop), `menu-1-mobile` y `top_menu` (top-bar opcional de 50px). Un item con la clase `menu-bt` se pinta como botón.
+
+- Altura de 60px en desktop y 45px en móvil (por debajo de 1024px). Al hacer scroll se añade `.scrolledHeader` y la top-bar se oculta.
+- Logo de 190px en desktop y 160px en móvil (`--desktop-logo-brand-width` y `--mobile-logo-brand-width`).
+- Items: `nav` (12.8px, tracking 0.3ch, `rgba(0,0,0,.75)`). El hover es un fondo inset.
+- Megamenús blancos de 280px como mínimo, con `shadow-submenu`.
+- Sobre el hero oscuro, la cabecera es transparente y el texto va en blanco (`--nav-text-color-transparent`).
+
+### Heading
+
+Patrón firma de la marca: un eyebrow naranja en mayúsculas, un titular enorme en Outfit 700 con la idea clave en `<em>` naranja y una entradilla a 22px.
+
+**En WordPress:** eyebrow con un párrafo de clase `header-tag`. El titular es un bloque Encabezado h1/h2, con la cursiva del editor (`<em>`) para el resaltado; el tema la pinta en naranja y sin cursiva. Para la entradilla: un párrafo `bigger` o un `.sub-heading` justo detrás del titular.
+
+- Tamaños: `h1` (72px máx.), `h2-smaller` para titulares secundarios y `h3-figure` para cifras.
+- `text-wrap: balance` en todos los titulares (se desactiva por debajo de 530px).
+- Resalta una sola frase por titular. Si todo va en naranja, nada destaca.
+- ⚠ El naranja sobre crema da 2.6:1. Solo es aceptable en titulares grandes y en negrita. En párrafos, combínalo siempre con `<strong>` o cámbialo por el `ink`.
+
+### Card
+
+Contenedor rectangular con borde de 1px al 10% y padding fluido. Sobre oscuro se convierte en un panel translúcido blanco al 9%, sin borde.
+
+**En WordPress:** un Grupo con la clase `card` (o `pct-card`). Variantes: `bordered`, `transparent`, `card-icon` (icono de 40px arriba) y `theme-color-white`. Sobre sección oscura, usa `bg-lighter`.
+
+- Fondo `surface-alt`, borde `border` (`border-card`) y radio `radius-none`.
+- Padding `space-card` (48px máx.). Las variantes compactas lo multiplican por 0.75, 0.66, 0.5 o 0.4.
+- Título en `h3-medium` y texto a 16px en `ink-muted`.
+- El gap entre cards es igual al padding; en filas, ×2.5.
+- Sin sombras: la profundidad la da el contraste entre fondo de sección y card.
+
+### SectionThemes
+
+El mecanismo central del tema: cada sección declara un tema de color y todo lo de dentro (texto, títulos, botones, tags y cards) se ajusta solo a ese tema.
+
+**En WordPress:** añade la clase al Grupo o sección en "CSS adicional":
+
+| Clase | Fondo | Uso |
+| --- | --- | --- |
+| `theme-color-light` | `surface` crema `#f7f5f0` | Sección por defecto |
+| `theme-color-light bg-light-2` | `surface-warm` | Variante crema |
+| `theme-color-light bg-light-3` o `theme-color-white` | `surface-alt` blanco | Respiro entre cremas |
+| `theme-color-dark` | `surface` oscuro `#252525` | Contraste, testimonios, cifras |
+| `theme-color-dark bg-dark-2` | `surface-accent` naranja | Bloque de llamada a la acción |
+| `bg-lighter` (dentro de oscuro) | blanco al 9% | Cards sobre oscuro |
+| `bg-transparent` | — | Sección sobre imagen o vídeo |
+
+**Reglas**
+- Alterna temas para marcar el ritmo: crema → oscuro → blanco → crema… La home usa unas 20 secciones con este patrón.
+- No pongas dos secciones naranjas seguidas; es un acento, como mucho dos por página.
+- No cambies colores sueltos dentro de una sección: cambia el tema.
+- Padding vertical `space-section-y` (10rem máx.) y lateral `space-gutter-x`.
+
+### FormField
+
+Campo de Contact Form 7: blanco, con borde de 2px gris medio y radio de 6px. Es la única pieza con esquinas redondeadas.
+
+**En WordPress:** los estilos vienen de `forms.css` sobre el marcado de CF7 (`.wpcf7`). La plantilla de formulario está en `inc/cf7-form-template.php`.
+
+- Borde `form-border` y `border-control`; al recibir el foco, `primary`.
+- Padding de 0.33rem × 1.25rem, texto `form-text` y fondo `form-bg`.
+- Error: fondo `form-invalid` y mensaje debajo (`.wpcf7-not-valid-tip`).
+- Ancho máximo habitual del formulario: 320px (`--form-max-width`).
+- ⚠ El placeholder (`form-placeholder`) da 2.5:1. Usa siempre una etiqueta visible; nunca el placeholder solo.
+
+### PriceTable
+
+Card de precio: la cifra va grande con interlineado muy apretado, seguida de la lista de incluidos con check y un botón a todo el ancho.
+
+**En WordPress:** un Grupo `card price-table` con `.price` (cifra en `.price-value`, nota en `.price-description`). La variante `add-on` numera los items con el prefijo "Add-on".
+
+- Cifra `price` (44px máx., line-height 0.75–0.9) y `.price-value.bigger` hasta 3.75rem.
+- Descripción a 0.8–1rem, con line-height 1.
+- El botón ocupa el 100% del ancho de la card.
+- Los importes del ejemplo son ficticios. Indica siempre si el precio lleva o no IVA.
+
+### CheckList
+
+Lista de ventajas con un check de la fuente `pictauicons` (glifo `\f00c`) delante, en el color de tag.
+
+**En WordPress:** clase `has-tic-icon` en el elemento. El color sale de `--tag-icon-color` y, si no está definido, de `--main-color`.
+
+- Check a 1.1rem con un margen derecho de 0.5ch.
+- Un concepto por línea, sin punto final.
+- En oscuro, el texto va en blanco y el check sigue en `primary`.
+
+### ContactList
+
+Lista de contacto en la que el icono se elige solo según el enlace: `mailto:` pone un sobre, `tel:` un teléfono, `/maps/place` un marcador y `.com` un globo.
+
+**En WordPress:** clase `contact-list` en la lista. No hay que añadir iconos a mano.
+
+- Icono blanco dentro de un círculo `primary` (`radius-full`), de 2ch de ancho como mínimo.
+- Texto en `ink`; al pasar por encima, `primary`.
+- Los datos del ejemplo son ficticios.
+
+## Implementación en WordPress
+
+Guía para desarrollo sobre el tema `pictau` (WordPress, base `_tw`). Las fuentes CSS están en `tailwind/custom/` y se compilan a `theme/style.css`. El build todavía pasa por Tailwind 3.4, pero **el código nuevo no usa Tailwind** (ver Reglas de código).
+
+### Dónde vive cada token
+
+| Qué | Archivo | Variables |
+| --- | --- | --- |
+| Color de marca y temas | `components/all-themes.css` | `--main-color`, `--txt-color`, `--cta-color`, `--highlight-color`, `--bg-color-theme-*`, `--button-*`, `--tag-*` |
+| Layout, radios y cards | `components/layout.css` (`:root` inicial) | `--layout-max-width`, `--def-layout-x-padding`, `--default-section-vert-padding`, `--def-border-radius`, `--default-card-padding`, `--card-border-*` |
+| Tipografía | `components/font-styles.css` y `fonts.css` | `--def-font-family`, `--def-heading-*`; `@font-face` Outfit 400/700/900 y pictauicons |
+| Botones | `components/buttons.css` | `--button-font-size`, `--padding-y`, `--padding-x`, `--button-border-radius`, `--button-border-width` |
+| Formularios | `components/forms.css` | `--form-field-*`, `--form-input-*` |
+| Navegación | `components/layout-navigation.css` | `--desktop-header-height`, `--nav-text-*`, `--submenu-*`, `--*-logo-brand-width` |
+| Overrides del cliente | `components/style.css` (va el último en la cascada) | — |
+
+`theme.json` solo aporta `contentSize` (40rem) y `wideSize` (60rem). Su paleta no se usa.
+
+### Reglas de código
+
+- Usa siempre las variables (`var(--main-color)`) y nunca un hex suelto.
+- No uses BEM (`__` ni `--` en clases): solo el guion medio (`price-table`, `card-icon`).
+- **Sin Tailwind en código nuevo:** ni utilidades en las plantillas PHP (`class="flex px-4 …"`) ni `@apply`. CSS plano con nesting nativo y las custom properties de este sistema. Los componentes nuevos van en `tailwind/custom/components/<nombre>.css` y se importan solos.
+- Lo heredado (unas 170 `@apply` y algunas utilidades en PHP) no se amplía: se sustituye por CSS plano cuando se toca cada componente.
+- Compila siempre tras un cambio: `npm run development` o `npm run watch`.
+- El tema de color va en la sección y no en cada elemento: `theme-color-light`, `theme-color-dark` y sus modificadores (ver el componente SectionThemes).
+
+### Animaciones: primero los módulos del tema
+
+Antes de programar una animación, usa uno de los módulos de `javascript/modules/`, que se configuran con atributos `data-*` desde el editor o el PHP. Si ninguno sirve, crea un módulo reutilizable nuevo en `javascript/modules/`: GSAP + ScrollTrigger, configuración `data-<id>_<prop>` leída con `getConfigByAtt()` e import en `javascript/script.js`. No se admite JS en línea en las plantillas ni librerías de animación nuevas: GSAP, ScrollTrigger, CustomEase, SplitType, Splide, Swiper y Lenis ya están en el bundle.
+
+**`animation_any.js`** es el componente por defecto para animar texto y bloques al entrar en pantalla:
+
+```html
+<h2 data-anim_any="slideFromBottom" data-anim_any_whattoanim="words" data-anim_any_stagger="0.08">…</h2>
+```
+
+- **Animaciones** (`data-anim_any`): `slideFromBottom` (por defecto), `slideFromLeft`, `slideFromRight`, `slideFromTop`, `clippedFromBottom`, `blurIn`, `zoomIn,<escala>`, `zoomBounce,<escala>`, `rotateX,<grados>[,bottom]`, `reveal`, `typewriter`, `cyclecontent` y `cyclecontentinline`.
+- **Opciones** (`data-anim_any_<opción>`): `whattoanim` (`self` · `chars` · `words` · `lines`), `duration` (1.5), `stagger` (0.1), `delay`, `triggerstart`, `autoplay`, `nextanim`, `matchmedia`, `slideamount`, `scalestart`, `holdtime`, `cyclecontentanim`, `cyclecontentrandom`, `fixedwords`, `cursorchar` y `cursorblink`.
+- Es accesible: el texto partido se duplica en un `<span>` oculto para lectores de pantalla. No lo rehagas a mano con SplitType.
+
+| Necesidad | Módulo | Cómo se activa |
+| --- | --- | --- |
+| Cifras que cuentan | `animation_counter.js` | `.pct-counter` > `.pct-counter-number` |
+| Cinta infinita de logos o texto | `marquee.js` | `data-marquee` |
+| Scroll horizontal fijado | `scrollTriggerHorizontal.js` | `data-scrollhorizontal` |
+| Fondo de puntos conectados (WebGL) | `webgl_dots_connected_anim.js` | `data-webgldots` |
+| Slider de cabecera | `hero_slider.js` | shortcode `[hero-slider]` |
+| Testimonios en carrusel | `testimonials-splide.js` | `data-testimonials` |
+| FAQs desplegables | `faqs.js` | `.pct-faqs.collapsable .faq` |
+| Vídeo al hacer clic | `video-trigger.js` | `.video-trigger` |
+| Filtro de rejilla de logos | `logosGridFilter.js` | `.logos-grid` + `data-filter` |
+| Smooth scroll y anclas | `smooth_scroll.js`, `scrollToAName.js` | global |
+
+Hay más módulos en `javascript/modules/` que hoy no se importan (`animation_float`, `parallax*`, `scrollTrigger_pin`, `image_mask_animated`, `stickysection`…). Si alguno encaja, se reactiva descomentando su import en `script.js`. Toda animación nueva respeta `prefers-reduced-motion` y anima solo `transform` y `opacity`.
+
+### Clases útiles en el editor
+
+| Clase | Efecto |
+| --- | --- |
+| `header-tag` | Eyebrow en MAYÚSCULAS y naranja |
+| `sub-heading` | Entradilla tras un h1/h2 |
+| `smaller`, `smaller-2`, `bigger`, `medium`, `figure` | Variantes de tamaño en h1–h3 / p |
+| `gradient`, `gradient-anim` | Titular con degradado (heredado; no usar sin validar) |
+| `outline`, `big` | Variantes del bloque Botón |
+| `card`, `bordered`, `transparent`, `card-icon` | Cards |
+| `bg-light-2`, `bg-light-3`, `theme-color-white`, `bg-dark-2`, `bg-lighter`, `bg-transparent` | Fondos de sección |
+| `has-tic-icon` | Check delante del texto |
+| `contact-list` | Iconos automáticos por `href` |
+| `max-reading-width` | Limita el ancho a 50rem |
+| `uppercase`, `lowercase`, `no-transform`, `text-wrap-auto` | Utilidades de texto |
+
+### Fuentes
+
+Los ficheros están en `theme/fonts/` (Outfit 400, 700 y 900, y pictauicons). Hoy la web solo usa **400 y 700**. Si el diseño pide 300 o 500, añade los woff2 y sus `@font-face` en `tailwind/custom/fonts.css`. Si no, quita el 900, que no se usa.
+
+### Otros sistemas que heredan la marca
+
+- **FluentBooking** (`inc/fluentbooking-compat.php`) replica el naranja como `#fe6c00`. Conviene alinearlo a `#ff6f00`.
+- **Emails de CF7** (`inc/cf7-email-branding.php`): tienen su propio color de marca configurable en el Personalizador.
+
+## Anexo: tokens
+
+Fuente de verdad: `tokens.json` (en esta carpeta) y `DESIGN.md` en la raíz del tema.
+
+### Color
+
+| Token | Claro | Oscuro | Uso |
+| --- | --- | --- | --- |
+| `primary` | `#ff6f00` | `#ff6f00` | Naranja de marca (--main-color). Botones, <em> de titulares, eyebrows, links, foco. ⚠ Como texto sobre crema (2.6:1) o blanco (2.8:1) no llega a 3:1: reservar para titulares ≥24px en negrita o, mejor, sobre fondo oscuro (5.5:1). |
+| `on-primary` | `#ffffff` | `#ffffff` | Texto sobre bloques naranja. ⚠ Blanco sobre #ff6f00 da 2.8:1: el botón actual no cumple AA; ver README › Accesibilidad. |
+| `surface` | `#f7f5f0` | `#252525` | Fondo de sección por defecto: crema en .theme-color-light, gris casi negro en .theme-color-dark. |
+| `surface-alt` | `#ffffff` | `rgba(255,255,255,0.09)` | Sección o card blanca (.bg-light-3 / .theme-color-white). En oscuro equivale a .bg-lighter (blanco al 9% sobre #252525). |
+| `surface-warm` | `#f7f5f2` | `#252525` | Variante crema .bg-light-2. |
+| `surface-cool` | `#f6f7f9` | `#252525` | --light-grey-color. Fondos neutros fríos puntuales. |
+| `surface-accent` | `#ff6f00` | `#ff6f00` | Sección naranja completa (.theme-color-dark.bg-dark-2). Texto en blanco y tags negros. |
+| `ink` | `#343434` | `#ffffff` | Títulos y texto principal (--txt-color / --heading-color-theme-*). 11.4:1 sobre crema; blanco 15.3:1 sobre #252525. |
+| `ink-muted` | `#404040` | `rgba(255,255,255,0.8)` | Texto secundario (--def-txt-color); en oscuro, blanco al 80% (footer). |
+| `cta` | `#211e1c` | `#211e1c` | --cta-color. Links de contenido en posts (.entry-content a). |
+| `highlight` | `#100f0f` | `#ff6f00` | Hover de botón: casi negro en tema claro, naranja en tema oscuro. |
+| `button-bg` | `{primary}` | `#ffffff` | Fondo del botón primario: naranja en claro, blanco en oscuro. |
+| `button-text` | `{on-primary}` | `{primary}` | Texto del botón primario: blanco en claro, naranja en oscuro. |
+| `border` | `rgba(0,0,0,0.1)` | `rgba(255,255,255,0.1)` | Borde de cards (--card-border-color), 1px. |
+| `line` | `#ebebeb` | `#ebebeb` | --line-color. Separadores y fondo de citas (mezclado al 30% con blanco). |
+| `grey` | `#c0bebe` | `#c0bebe` | --grey-color. Elementos inactivos, puntos de paginación. |
+| `navy` | `#315d9e` | `#315d9e` | --brand-color-rgb. Acento secundario: material audiovisual y dashboards. Casi sin uso en la UI. |
+| `header-gradient-from` | `#15212e` | `#15212e` | Inicio del degradado de cabecera de página en oscuro (174deg). |
+| `header-gradient-to` | `#1e4167` | `#1e4167` | Final del degradado de cabecera de página en oscuro. |
+| `footer` | `#272727` | `#272727` | Fondo del footer, con velo negro degradado encima (--gradient-footer). |
+| `form-bg` | `#ffffff` | `#ffffff` | Fondo de campos de formulario (CF7). |
+| `form-text` | `#000000` | `#000000` | Texto dentro de campos. |
+| `form-border` | `#767a7f` | `#767a7f` | Borde 2px de campos (4.3:1 sobre blanco). |
+| `form-placeholder` | `#9ca3af` | `#9ca3af` | Placeholder. ⚠ 2.5:1 sobre blanco: solo como pista, nunca como etiqueta. |
+| `form-invalid` | `#ffffc6` | `#ffffc6` | Fondo de campo no válido. |
+| `tag-bg` | `#ffffff` | `rgba(255,111,0,0.2)` | Fondo de tags: blanco en claro, naranja al 20% en oscuro. |
+
+### Tipografía
+
+Familia: Outfit 400/700 (`"Outfit", Helvetica, Arial, sans-serif`). Iconos: pictauicons.
+
+| Estilo | Tamaño máx. | Peso | Interlineado | Tracking | Uso |
+| --- | --- | --- | --- | --- | --- |
+| `display-hero` | 96px | 700 | 1.2 | 0.005em | h1 del hero slider. clamp(3rem, 8vw, 6rem); blanco sobre vídeo con overlay. |
+| `h1` | 72px | 700 | 0.92 | -0.02em | h1/h2 de sección. clamp(2.5rem, 6vw, 4.5rem), line-height 1.38ch, text-wrap: balance. |
+| `h2-smaller` | 44px | 700 | 1.05 | -0.02em | h2.smaller. clamp(1.6rem, 2vw, 2.75rem). |
+| `h3-figure` | 44px | 700 | 1 | -0.02em | h3.figure: cifras destacadas y contadores (naranja en oscuro). |
+| `h3` | 32px | 700 | 1.05 | -0.02em | clamp(1.6rem, 5vw, 2rem). En el slider de home baja a 400 con <em> en negrita. |
+| `h3-medium` | 25.6px | 700 | 1.2 | -0.02em | h3.medium: títulos de card. clamp(1.4rem, 2.2vw, 1.6rem). |
+| `sub-heading` | 25.6px | 400 | 1.4 | — | .sub-heading tras h1/h2. clamp(1.2rem, 4vw, 1.6rem). |
+| `h4-label` | 17.6px | 400 | 1.2 | 0.05em | h4 en MAYÚSCULAS. El CSS pide 300 pero ese peso no se carga: se ve a 400. |
+| `body-lg` | 22.4px | 400 | 1.4 | -0.01em | p.bigger y entradillas. clamp(1.2rem, 4vw, 1.4rem). |
+| `body` | 18px | 400 | 1.4 | -0.01em | Párrafo. clamp(1rem, 2vw, 18px); <strong> a 700. El CSS pide 300; se ve a 400. |
+| `eyebrow` | 18px | 400 | 1.4 | — | .header-tag: MAYÚSCULAS, color primary, margin-bottom 2ch. |
+| `caption` | 14px | 400 | 1.4 | 0.02em | Textos de footer (0.87rem, blanco al 80%) y figcaption (0.8em). |
+| `nav` | 12.8px | 400 | 1.5 | 0.3em | Menú desktop: MAYÚSCULAS, tracking 0.3ch. clamp(0.6rem, 3vw, 0.8rem). |
+| `button` | 16px | 400 | 1.1 | — | Botón. clamp(0.88rem, 3.5vw, 1rem); en el hero hasta 1.2rem. |
+| `price` | 44px | 700 | 0.9 | — | .price-value: clamp(2rem, 5vw, 2.75rem), line-height 0.75. |
+
+### Espaciado
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `space-layout-max` | `1500px` | --layout-max-width: ancho máximo del contenido. |
+| `space-wide` | `60rem` | theme.json wideSize (bloques alignwide). |
+| `space-reading` | `50rem` | .max-reading-width: posts del blog. |
+| `space-content` | `40rem` | theme.json contentSize. |
+| `space-section-y` | `160px` | --default-section-vert-padding: clamp(5rem, 15vw, 10rem). |
+| `space-gutter-x` | `128px` | --def-layout-x-padding: clamp(1rem, 5.5vw, 8rem). |
+| `space-block-y` | `96px` | --default-y-padding: clamp(5rem, 15vw, 6rem). |
+| `space-card` | `48px` | --default-card-padding: clamp(2rem, 5vw, 3rem). Gap entre cards = este valor; filas ×2.5. |
+| `space-buttons-gap` | `32px` | column-gap de .wp-block-buttons (2rem), padding-top 2rem. |
+| `space-button-x` | `32px` | Padding horizontal de botón: 2.5ch. |
+| `space-button-y` | `16px` | Padding vertical de botón: 1.3ch. |
+| `space-header` | `60px` | Altura de cabecera desktop (45px en móvil; +50px de top-bar opcional). |
+
+### Radios
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `radius-none` | `0px` | Todo: botones, cards, tags, citas, secciones (--def-border-radius). |
+| `radius-form` | `6px` | Campos de formulario (--form-field-border-radius). Única excepción. |
+| `radius-full` | `9999px` | Iconos circulares de .contact-list. |
+
+### Sombras
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `shadow-button` | `0 1px 3px 0 rgba(0,0,0,0.4), 0 1px 2px -1px rgba(0,0,0,0.4)` | Botón en reposo (Tailwind shadow shadow-black/40). |
+| `shadow-button-hover` | `0 10px 15px -3px rgba(51,65,85,0.4), 0 4px 6px -4px rgba(51,65,85,0.4)` | Botón en hover (shadow-lg shadow-slate-700/40). |
+| `shadow-submenu` | `0 51px 80px rgba(41,56,70,0.05), 0 25px 24px rgba(41,56,70,0.1), 0 0.25px 3.6px rgba(22,26,41,0.07)` | Megamenús desktop (--submenu-shadow). |
+
+### Bordes
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `border-card` | `1px` | --card-border-width. |
+| `border-control` | `2px` | Botones (--button-border-width) e inputs. |
