@@ -1,0 +1,12 @@
+{
+  "note": "Capturas reales del front para las cabeceras. SITE_URL cambia el dominio (por defecto https://balanzia.dev). 'selector' marca hasta dónde se recorta; 'height' fija la altura en px CSS cuando la cabecera no tiene un elemento propio.",
+  "viewport": { "width": 1440, "height": 900 },
+  "captures": [
+    { "out": "header-home-slider", "path": "/", "selector": "#content .slider", "maxHeight": 900 },
+    { "out": "header-landing-slider", "path": "/para-empresas/", "selector": "#content header.entry-header.slider" },
+    { "out": "header-webgldots", "path": "/precios/", "selector": "#content header.entry-header" },
+    { "out": "header-legal-webgldots", "path": "/politica-cookies/", "selector": "#content header.entry-header" },
+    { "out": "header-blog", "path": "/blog/", "height": 550 },
+    { "out": "header-post", "path": "/renovacion-poliza-de-credito-empresa/", "height": 725 }
+  ]
+}

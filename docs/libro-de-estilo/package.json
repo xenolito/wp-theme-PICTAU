@@ -1,0 +1,13 @@
+{
+  "name": "balanzia-libro-de-estilo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "docs": "node scripts/build.mjs --docs",
+    "captures": "node scripts/build.mjs --captures"
+  },
+  "devDependencies": {
+    "playwright": "1.48.2"
+  }
+}

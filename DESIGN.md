@@ -153,6 +153,11 @@ components:
     textColor: "{colors.on-primary}"
     padding: 0.6ch 2ch
     minWidth: 120px
+  card-decoration:
+    decorationColor: "{colors.primary}"
+    decorationWidth: 6px
+    borderWidth: 0
+    shadow: 0 25px 50px -12px rgba(0,0,0,0.15)
   card:
     backgroundColor: "#FFFFFF"
     borderColor: "{colors.light.card-border}"
@@ -275,7 +280,19 @@ Español peninsular, directo y orientado a beneficio ("La plataforma que genera 
 - **Botón primario** (`.wp-element-button`): naranja sólido, texto blanco, borde 2px del mismo color, sin radio, padding `1.3ch 2.5ch`; hover a casi negro y escala 1.1. En tema oscuro se invierte (blanco/naranja → naranja/blanco). Variantes: `.outline` (transparente + blur), `.big`, con icono SVG (grid), PDF/descarga con icono animado.
 - **CTA de navegación** (`.menu-bt`): botón naranja compacto, min-width 120px.
 - **Navegación desktop**: items en mayúsculas espaciadas con hover de fondo inset; megamenús blancos con sombra difusa, mínimo 280px.
-- **Card** (`.card`, `.pct-card`): fondo blanco o del tema, borde 1px al 10%, sin radio, padding fluido. Sobre oscuro: `.bg-lighter` translúcido sin borde. Variantes `.bordered`, `.transparent`, `.card-icon` (icono 40px).
+- **Cabeceras de página** (la primera sección de cada plantilla):
+  - **Home:** `.slider.anim-intro.transparent-header` con `[hero-slider]` (`hero_slider.js`, fundido de 3.2s y 7.5s por slide), vídeo de fondo, `h1.hero-header` a 96px en blanco con `<em>` naranja, entradilla con verbos en `<strong>` y dos CTAs (primario + outline blanco).
+  - **Landing** (empresas, asesorías, demo): `header.entry-header.slider.transparent-header.has-bg.no-bg-img.theme-color-dark` a sangre (~490px), con imagen, `--dark-overlay-header` y titular de dos líneas (marca en naranja, segmento en blanco). Sin botones.
+  - **Comercial clara** (precios, partners, add-ons): `header.entry-header.no-bg-img` con `data-webgldots` (`color` y `linecolor` `#ff6f00`, `density` 4, `speed` 0.5, `dotsize` 1.5) sobre crema y titular centrado con la segunda línea en `<em>`.
+  - **Legal:** la misma red sobre `has-bg.no-bg-img` y titular de una línea. ⚠ `has-bg` añade `text-shadow` a los títulos y ensucia el texto oscuro: quitar `has-bg` o limitar la sombra a `.has-bg:not(.no-bg-img)`.
+  - **Blog y categorías:** `home.php`/`archive.php`; el `h1` es `sr-only` y la página abre con el post destacado.
+  - **Artículo:** `content-single.php`; `header.has-bg.only-img` actúa de espaciador de 120px y el título (categoría, `h1`, fecha y tiempo de lectura, imagen destacada) va a 50rem.
+  - Las páginas oscuras con imagen llevan `transparent-header`, que vuelve el masthead transparente con el logo y el menú en blanco.
+- **Card** (`.card`, `.pct-card`): fondo blanco o del tema, borde 1px al 10%, sin radio, padding fluido. Sobre oscuro: `.bg-lighter` translúcido sin borde.
+  - **En uso en la web** (18 páginas revisadas): `decoration-left` (33 cards) y `decoration-top` (26): barra `::before` de 6px en `--main-color`; la card pierde el borde. Se combinan con `shadow` (13; `0 25px 50px -12px rgba(0,0,0,.15)`), `small` (notas, padding ×0.4) y el tema propio de la card (`theme-color-dark`, `bg-lighter`, `bg-dark-2`, `bg-light-3`).
+  - **Numeradas:** contenedor `pct-grid-4cols ordered-group zero-prefix num-on-top` + cards `decoration-top` con `h3.smaller.ordered-item`. El contador CSS `pct-counter` pinta 01, 02… a ~48px en naranja; no escribir los números a mano.
+  - **Contadores:** `card decoration-top counter-item bg-lighter` en sección oscura, con la cifra en `h2.figure.pct-counter-number` (72px, naranja) animada por `animation_counter.js`.
+  - **Disponibles en `cards.css` sin uso hoy:** `bordered`, `transparent`, `padd-min`, `media-img`, `media-left`, `media-bg-glassy`, `full-width`, `border-gradient`, `.hero-image` (`align-*`, `has-bg`, `rotate-x`), `.is-card-icon`, `.card.cta`, `.icon-card-pinned`, `.address-card`, `.slider-card`, `.os-window`. Validar con diseño antes de usarlas.
 - **Tags** (`.header-tag`, tags de card): texto naranja; en oscuro, fondo naranja al 20%.
 - **Formularios** (CF7): borde 2px `#767A7F`, radio 6px, foco naranja, fondo amarillo claro si no es válido.
 - **Precios** (`.price-table`, `.price-value`): cifra grande 2–2.75rem con interlineado 0.75.
