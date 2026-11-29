@@ -83,3 +83,13 @@ body {
 .bz-card .figure { font-size: 72px; line-height: 0.9; font-weight: 700; letter-spacing: -0.02em; color: var(--primary); margin: 0 0 8px; }
 .bz-card h3 em { font-style: normal; color: var(--primary); }
 .bz-grid { display: grid; gap: var(--space-card); }
+
+/* Price table — subgrid (layout.css: "PRICE TABLE WITH SUBGRIDS") */
+.bz-price-table { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr min-content min-content; column-gap: 24px; }
+.bz-price-table > .bz-card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0.5rem; padding: 28px; }
+.bz-price-table .num { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: var(--primary); padding-bottom: 10px; border-bottom: 1px solid var(--primary); margin: 0; }
+.bz-price-table h3 { margin: 6px 0 0; font-size: 22px; }
+.bz-price-table .desc { margin: 0; font-size: 15px; color: var(--ink-muted); }
+.bz-price-table .footer { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 2rem; display: flex; align-items: flex-end; gap: 1ch; }
+.bz-price-table .footer strong { font-size: 40px; line-height: 0.9; letter-spacing: -0.02em; }
+.bz-price-table .bz-btn { width: 100%; justify-content: center; box-sizing: border-box; margin-top: 16px; }

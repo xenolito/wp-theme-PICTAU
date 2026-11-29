@@ -284,16 +284,40 @@ Campo de Contact Form 7: blanco, con borde de 2px gris medio y radio de 6px. Es 
 
 ### PriceTable
 
-![Ejemplo del componente PriceTable](img/component-PriceTable.png){width=100%}
+![Ejemplo del componente PriceTable: tres planes alineados con subgrid](img/component-PriceTable.png){width=100%}
 
-Card de precio: la cifra va grande con interlineado muy apretado, seguida de la lista de incluidos con check y un botón a todo el ancho.
+![Captura real de la tabla de precios para asesorías en /precios/](img/price-table-subgrid.png){width=100%}
 
-**En WordPress:** un Grupo `card price-table` con `.price` (cifra en `.price-value`, nota en `.price-description`). La variante `add-on` numera los items con el prefijo "Add-on".
+Rejilla de planes en la que **título, descripción, precio y botón quedan alineados en la misma fila** en todas las cards, aunque los textos tengan longitudes distintas. Se consigue con `grid-template-rows: subgrid`.
 
-- Cifra `price` (44px máx., line-height 0.75–0.9) y `.price-value.bigger` hasta 3.75rem.
-- Descripción a 0.8–1rem, con line-height 1.
-- El botón ocupa el 100% del ancho de la card.
-- Los importes del ejemplo son ficticios. Indica siempre si el precio lleva o no IVA.
+**En WordPress:** Grupo contenedor `price-table pct-grid-3cols ordered-group zero-prefix num-on-top num-on-top-line` (en `/precios/` también lleva `price-table-nested`) con una `card` por plan. Cada card tiene cuatro hijos, en este orden:
+1. `h3.smaller.ordered-item` (el número 01, 02… lo genera el contador CSS);
+2. un Grupo con el título y la descripción;
+3. `.footer` con el precio (`.price-value` + `.price-description`);
+4. los botones.
+
+**Cómo funciona** (`layout.css`, bloque `PRICE TABLE WITH SUBGRIDS`):
+
+```css
+.price-table {
+	grid-template-rows: 1fr min-content min-content;
+	.card {
+		display: grid;
+		grid-row: span 4;
+		grid-template-rows: subgrid;
+		row-gap: 0.5rem;
+	}
+	.footer { border-top: 1px solid color-mix(in srgb, var(--border-color) 33%, transparent); padding-top: 1rem; margin-top: 2rem; }
+}
+```
+
+- Cada card ocupa 4 filas del grid padre y **hereda sus pistas** (`subgrid`). La fila de cada hijo mide lo que mida el más alto de las tres cards, así que el bloque de precio y el botón empiezan a la misma altura en todas.
+- Lo he comprobado en `/precios/`: las tres cards tienen `grid-template-rows: subgrid` y sus cuatro hijos empiezan a la misma coordenada vertical.
+- **Para que funcione, todas las cards deben tener los mismos 4 hijos y en el mismo orden.** Si en una falta un bloque (por ejemplo, sin `.footer`), el contenido se desplaza de fila y se pierde la alineación. Si no hay contenido, deja el bloque vacío.
+- El padre declara 3 filas explícitas y la card ocupa 4 (`span 4`): la cuarta se crea como fila implícita de tamaño `auto` (la de los botones). El comentario del CSS ("4 because of 3 rows… makes 4 lines") confunde líneas con pistas; si se toca, conviene declarar las 4 filas (`1fr min-content min-content min-content`).
+- Cifra en `price` (hasta 2.75rem, line-height 0.75); la descripción del precio a 0.8–1rem.
+- Variantes: `.price-table.add-on` (antepone "Add-on" al número con `--numberedLabel`) y `.price-table-nested` (pasa a 1 columna por debajo de 1005px).
+- El ejemplo usa los planes y precios tal como aparecen en `/precios/`.
 
 ### CheckList
 

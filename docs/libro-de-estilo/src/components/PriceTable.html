@@ -1,9 +1,23 @@
-<!-- @dsCard group="Contenido" height=330 subtitle="Tabla de precios" -->
-<div class="bz-stage" style="padding:32px">
-  <div class="bz-card" style="width:300px">
-    <p class="bz-label" style="color:var(--primary)">Plan Empresa</p>
-    <div style="display:flex;align-items:flex-end;gap:1ch;margin:8px 0 6px"><span style="font-size:44px;font-weight:700;line-height:0.9;letter-spacing:-0.02em">490 €</span><span style="font-size:14px;line-height:1">/ informe<br>sin IVA</span></div>
-    <ul class="bz-check" style="margin:18px 0 24px"><li>Informe financiero completo</li><li>Análisis de rentabilidad</li><li>Valoración de empresa</li></ul>
-    <a class="bz-btn" href="#" style="width:100%;justify-content:center;box-sizing:border-box">Empezar</a>
+<!-- @dsCard group="Contenido" height=460 width=1100 subtitle="price-table: cards alineadas por fila con subgrid" -->
+<div class="bz-stage" style="padding:40px">
+  <div class="bz-price-table" style="width:100%">
+    <div class="bz-card">
+      <p class="num">01</p>
+      <div><h3>Prueba completa</h3><p class="desc">Acceso completo para evaluar BALANZIA antes de contratar.</p></div>
+      <div class="footer"><strong>7 días</strong><span>gratuito</span></div>
+      <div><a class="bz-btn" href="#">Solicita tu prueba 7 días</a></div>
+    </div>
+    <div class="bz-card">
+      <p class="num">02</p>
+      <div><h3>Mensual</h3><p class="desc">Suscripción recurrente para generar informes para tus clientes. Este texto es más largo a propósito: la fila crece en las tres cards y precio y botón siguen alineados.</p></div>
+      <div class="footer"><strong>99 €</strong><span>/mes</span></div>
+      <div><a class="bz-btn" href="#">Contratar ahora</a></div>
+    </div>
+    <div class="bz-card" data-theme="dark" style="background:var(--surface);border:0">
+      <p class="num">03</p>
+      <div><h3 style="color:#fff">Anual</h3><p class="desc" style="color:#fff">Pago anual con ahorro frente al plan mensual.</p></div>
+      <div class="footer" style="color:#fff"><strong>999 €</strong><span>/año</span></div>
+      <div><a class="bz-btn" href="#">Contratar ahora</a></div>
+    </div>
   </div>
 </div>
