@@ -117,9 +117,13 @@ pictau/
 ├── tailwind/
 │   ├── style.css                    # Entry point CSS
 │   └── custom/components/
+├── docs/
+│   └── libro-de-estilo/             # Libro de estilo exportable (ver sección "Design system y libro de estilo")
 ├── .claude/
 │   └── pods-playbook.json           # Historial de operaciones Pods
+├── DESIGN.md                        # Design system del tema (formato DESIGN.md de Google)
 ├── CLAUDE.md
+├── AGENTS.md
 └── package.json
 ```
 
@@ -1542,6 +1546,41 @@ Fuente en `tailwind/` → `theme/style.css`.
 - Dark mode: estrategia `class`
 - Los colores de marca se definen por proyecto en `tailwind/custom/components/all-themes.css` via variables CSS (`--brand-color-rgb`, etc.)
 - **Orden de compilación de `tailwind/custom/components/`**: todos los ficheros de ese directorio se importan automáticamente vía `@import-glob` (orden alfabético), **excepto** `components.css`, `all-themes.css` y `style.css`, que se excluyen de ese glob y se importan explícitamente al final, en ese orden fijo (`components` → `all-themes` → `style`), para que ganen siempre la cascada frente al resto de componentes sin depender de `!important`. Ver `tailwind/tailwind.css`. Cualquier otro fichero nuevo en `components/` entra automáticamente en el glob salvo que se añada también a esa lista de exclusión.
+
+---
+
+## Design system y libro de estilo
+
+Hay tres versiones del mismo sistema. Ninguna se despliega: `npm run bundle` solo empaqueta `theme/`.
+
+| Versión | Dónde | Para quién |
+| --- | --- | --- |
+| `DESIGN.md` | Raíz del tema | Agentes (Claude Code, Codex…) y desarrollo. **Es la fuente de verdad de las reglas**: tokens, componentes, temas de sección, cabeceras, qué no usar, sin Tailwind en código nuevo y animaciones con los módulos del tema. `CLAUDE.md` y `AGENTS.md` remiten a él. |
+| `docs/libro-de-estilo/` | Este repo | Libro de estilo exportable para el cliente y el equipo de diseño: Markdown con capturas, generable a HTML (con estilos de marca) y Word. |
+| Libro navegable | Artefacto "Balanzia — Libro de estilo" en Claude | La misma información con ejemplos en vivo y modo claro/oscuro, para compartir por enlace. |
+
+Si cambias un token, un componente o una regla, empieza por `DESIGN.md` y aplícalo después en las otras dos versiones.
+
+### Generar el libro de estilo
+
+Requisitos: Node y [Pandoc](https://pandoc.org) (`brew install pandoc`). Para el PDF hace falta además `weasyprint`. El script usa el Google Chrome instalado, así que no hace falta descargar navegadores.
+
+```bash
+cd docs/libro-de-estilo
+npm install          # solo la primera vez
+npm run docs         # regenera img/*.png y exporta libro-de-estilo-balanzia.html y .docx
+open libro-de-estilo-balanzia.html
+```
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run build` | Regenera las imágenes `.png` (paleta, tipografía, logotipos y componentes) desde `tokens.json`, `src/bundle.css` y `src/components/*.html` |
+| `npm run docs` | Lo mismo y además exporta `.html` (con `src/html.css`) y `.docx` |
+| `npm run captures` | Además recaptura las cabeceras reales del front (`img/header-*.jpg`) según `src/captures.json`. Necesita el sitio levantado; otro entorno con `SITE_URL=https://… npm run captures` |
+
+- El texto se edita en `libro-de-estilo-balanzia.md`; los tokens, en `tokens.json`; el aspecto de cada ejemplo, en `src/components/<Componente>.html`.
+- Las imágenes de `img/` se versionan; los `.html`/`.docx` exportados y `node_modules/` no (ver `docs/libro-de-estilo/.gitignore`).
+- Detalle completo en `docs/libro-de-estilo/README.md`.
 
 ---
 

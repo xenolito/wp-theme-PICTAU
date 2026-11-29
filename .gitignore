@@ -21,3 +21,6 @@ vendor/
 
 # Playwright MCP output (screenshots y logs de debug):
 .playwright-mcp/
+
+# Ficheros que la app de Claude descarga en la carpeta conectada:
+Claude outputs/
