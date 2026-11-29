@@ -87,7 +87,7 @@ const typeRows = tokens.type.groups
 	<div style="font:400 12px/1.4 var(--font-sans);color:var(--ink-muted)"><strong style="color:var(--ink)">${s.name}</strong><br>${s.fontSize} · ${s.fontWeight ?? ''} · ${s.lineHeight ?? ''}</div>
 	<div style="font-family:var(--font-sans);font-size:${s.fontSize};font-weight:${s.fontWeight ?? 400};line-height:${s.lineHeight ?? 1.2};letter-spacing:${s.letterSpacing ?? 'normal'};color:var(--ink);text-wrap:balance${/eyebrow|label|nav/.test(s.name) ? ';text-transform:uppercase' : ''}${s.name === 'eyebrow' ? ';color:var(--primary)' : ''}">${s.sample ?? s.name}</div></div>`))
 	.join('')
-jobs.push({ out: 'tokens-tipografia', html: page(`<div style="padding:24px 32px;background:var(--surface)">${typeRows}</div>`, { width: 1100 }), width: 1100 })
+jobs.push({ out: 'tokens-tipografia', html: page(`<div style="padding:24px 32px;background:#ffffff">${typeRows}</div>`, { width: 1100 }), width: 1100 })
 
 // Logotipos
 const logos = ['orange', 'ink', 'white']
