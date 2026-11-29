@@ -7,7 +7,7 @@ Instrucciones y contexto para Codex en este proyecto.
 ## Proyecto
 
 **Tema WordPress personalizado** .
-- **Versión:** 0.1.0 | **Text domain:** `pictau`
+- **Versión:** 7.21.0 | **Text domain:** `pictau`
 - **URL local:** `https://balanzia.dev/`
 - **Ruta:** `/Volumes/KRAKEN/HTDOCS/balanzia/app/public/wp-content/themes/pictau`
 
@@ -15,12 +15,15 @@ Instrucciones y contexto para Codex en este proyecto.
 
 ## Reglas de trabajo
 
+- **UI / CSS:** antes de crear o modificar interfaz, leer `DESIGN.md` (design system del tema: colores, tipografía, espaciado, componentes y qué tokens no usar). Si cambias tokens o componentes, actualízalo también.
 - **Usar siempre el MCP de Playwright** para verificaciones visuales, debug de CSS/JS y comportamiento en el navegador. No pedir permiso cada vez.
 - **Si el navegador de Playwright está cerrado**, abrirlo directamente con `browser_navigate` sin pedir confirmación. Si falla con "Target page, context or browser has been closed", usar `browser_run_code` para forzar nueva sesión.
 - **Al terminar cada sesión de Playwright**, eliminar el directorio `.playwright-mcp/` con `rm -rf .playwright-mcp`.
-- Respetar la estructura de CPTs, el enfoque Tailwind-first y el patrón de módulos JS.
+- Respetar la estructura de CPTs y el patrón de módulos JS.
+- **No usar Tailwind en código nuevo:** ni utilidades en plantillas PHP ni `@apply`. CSS plano con nesting nativo y las custom properties de `DESIGN.md`, en `tailwind/custom/components/<nombre>.css`. Lo heredado no se amplía; se sustituye por CSS plano al tocar cada componente. (El build sigue compilando con Tailwind 3.4 de momento.)
+- **Animaciones:** usar primero los módulos de `javascript/modules/` configurados por `data-*` (por defecto `animation_any.js`, `data-anim_any`). Solo si ninguno sirve, crear un módulo reutilizable nuevo con `getConfigByAtt()` e importarlo en `javascript/script.js`. Nunca JS en línea ni librerías de animación nuevas. Detalle en `DESIGN.md`.
 - **PHP:** usar siempre `<?php` (y `<?php echo` para imprimir). Nunca `<?=`.
-- **Pods:** para crear o modificar campos/grupos/pods, documentar en `.Codex/pods-playbook.json` y ejecutar via WP-CLI con `wp eval` + `pods_api()`.
+- **Pods:** para crear o modificar campos/grupos/pods, documentar en `.claude/pods-playbook.json` y ejecutar via WP-CLI con `wp eval` + `pods_api()`.
 - **WP-CLI:** usar siempre el wrapper `wp-local` (función zsh del usuario) que detecta automáticamente el PHP y socket MySQL del sitio Local correcto. Ejecutar sin pedir confirmación. No pedir confirmación para ejecutar Python.
 - Nuevas funcionalidades: shortcodes en `theme/inc/template-functions.php`, nuevos módulos en `javascript/modules/`.
 - **Todo el código relacionado con el CPT `producto` y el catálogo de productos** (shortcodes, hooks de admin, columnas, filtros, Quick Edit, etc.) va en `theme/inc/catalog.php`, no en `template-functions.php`.
@@ -44,7 +47,7 @@ pictau/
 ├── tailwind/                 # CSS fuente (TailwindCSS + componentes custom)
 │   └── custom/components/    # animations, buttons, cards, layout, themes…
 ├── AGENTS.md                 # Este archivo
-├── .Codex/                  # Contexto y referencias para Codex
+├── .claude/                 # Contexto y referencias (playbook de Pods, docs)
 │   └── product-categories.md # Categorías/subcategorías del catálogo con nº de productos
 ├── .mcp.json                 # MCP servers del proyecto
 └── package.json
