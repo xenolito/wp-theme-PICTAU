@@ -11,6 +11,7 @@
  *   node scripts/build.mjs            # genera img/*.png
  *   node scripts/build.mjs --docs     # además exporta .docx y .html con Pandoc
  *   node scripts/build.mjs --captures # además recaptura las cabeceras reales del front (SITE_URL)
+ *   node scripts/build.mjs --docs --pdf # además imprime el HTML a PDF con Chrome (sin instalar nada más)
  *
  * Variables opcionales: CHROME_PATH (ruta a otro Chrome/Chromium), SITE_URL (para --captures).
  */
@@ -148,4 +149,25 @@ if (process.argv.includes('--docs')) {
 	run([md, '--toc', '-o', join(ROOT, 'libro-de-estilo-balanzia.docx')])
 	run([md, '-s', '--toc', '--toc-depth=3', '--embed-resources', '-c', join(ROOT, 'src/html.css'), '-o', join(ROOT, 'libro-de-estilo-balanzia.html')])
 	console.log('✔ .docx y .html exportados')
+}
+
+/* ---------- PDF (opcional): Chrome imprime el HTML exportado, así sale igual que en pantalla ---------- */
+if (process.argv.includes('--pdf')) {
+	const html = join(ROOT, 'libro-de-estilo-balanzia.html')
+	if (!existsSync(html)) throw new Error('Falta el HTML: ejecuta antes npm run docs (o npm run pdf, que lo hace todo)')
+	const pdfBrowser = await launchBrowser()
+	const p = await pdfBrowser.newPage()
+	await p.goto(pathToFileURL(html).href, { waitUntil: 'load' })
+	await p.evaluate(() => document.fonts.ready)
+	await p.pdf({
+		path: join(ROOT, 'libro-de-estilo-balanzia.pdf'),
+		format: 'A4',
+		printBackground: true,
+		preferCSSPageSize: true,
+		displayHeaderFooter: true,
+		headerTemplate: '<span></span>',
+		footerTemplate: '<div style="width:100%;font:9px Helvetica,Arial,sans-serif;color:#888;padding:0 14mm;display:flex;justify-content:space-between"><span>BALANZIA — Libro de estilo</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
+	})
+	await pdfBrowser.close()
+	console.log('✔ libro-de-estilo-balanzia.pdf')
 }

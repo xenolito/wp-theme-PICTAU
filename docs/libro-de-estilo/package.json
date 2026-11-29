@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "docs": "node scripts/build.mjs --docs",
-    "captures": "node scripts/build.mjs --captures"
+    "captures": "node scripts/build.mjs --captures",
+    "pdf": "node scripts/build.mjs --docs --pdf"
   },
   "devDependencies": {
     "playwright": "1.48.2"

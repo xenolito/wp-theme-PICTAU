@@ -28,6 +28,7 @@ Cada vez que cambies `tokens.json`, `src/bundle.css` o un ejemplo de `src/compon
 ```bash
 npm run build        # genera img/*.png
 npm run docs         # además exporta .docx y .html (requiere pandoc)
+npm run pdf          # todo lo anterior + PDF A4 impreso por Chrome desde el HTML
 npm run captures     # recaptura las cabeceras reales del front
 ```
 
@@ -35,13 +36,9 @@ npm run captures     # recaptura las cabeceras reales del front
 
 Para usar otro navegador: `CHROME_PATH=/ruta/al/navegador npm run build`.
 
-## Otros formatos
+## PDF
 
-```bash
-pandoc libro-de-estilo-balanzia.md --toc -o libro-de-estilo-balanzia.docx
-pandoc libro-de-estilo-balanzia.md -s --toc --toc-depth=3 --embed-resources -c src/html.css -o libro-de-estilo-balanzia.html
-pandoc libro-de-estilo-balanzia.md --toc --pdf-engine=weasyprint -o libro-de-estilo-balanzia.pdf
-```
+`npm run pdf` imprime el HTML exportado con tu Google Chrome (Playwright), así que el PDF sale con la misma tipografía, colores e imágenes que el HTML. No hace falta instalar nada más. Las reglas de impresión (A4, portada a sangre, índice en su propia página, un salto por sección, pie con número de página) están en `@media print` de `src/html.css`.
 
 ## Relación con las otras versiones
 

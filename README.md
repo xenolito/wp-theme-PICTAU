@@ -1563,7 +1563,7 @@ Si cambias un token, un componente o una regla, empieza por `DESIGN.md` y aplíc
 
 ### Generar el libro de estilo
 
-Requisitos: Node y [Pandoc](https://pandoc.org) (`brew install pandoc`). Para el PDF hace falta además `weasyprint`. El script usa el Google Chrome instalado, así que no hace falta descargar navegadores.
+Requisitos: Node, [Pandoc](https://pandoc.org) (`brew install pandoc`) y Google Chrome, con el que se generan las imágenes y el PDF. El script usa el Google Chrome instalado, así que no hace falta descargar navegadores.
 
 ```bash
 cd docs/libro-de-estilo
@@ -1576,6 +1576,7 @@ open libro-de-estilo-balanzia.html
 | --- | --- |
 | `npm run build` | Regenera las imágenes `.png` (paleta, tipografía, logotipos y componentes) desde `tokens.json`, `src/bundle.css` y `src/components/*.html` |
 | `npm run docs` | Lo mismo y además exporta `.html` (con `src/html.css`) y `.docx` |
+| `npm run pdf` | Todo lo anterior y además un PDF A4 que Chrome imprime desde el HTML (mismo aspecto; sin instalar nada más) |
 | `npm run captures` | Además recaptura las cabeceras reales del front (`img/header-*.jpg`) según `src/captures.json`. Necesita el sitio levantado; otro entorno con `SITE_URL=https://… npm run captures` |
 
 - El texto se edita en `libro-de-estilo-balanzia.md`; los tokens, en `tokens.json`; el aspecto de cada ejemplo, en `src/components/<Componente>.html`.
