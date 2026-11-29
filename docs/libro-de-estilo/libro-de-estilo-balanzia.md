@@ -74,7 +74,7 @@ He revisado los pares de contraste que usa hoy la web (WCAG 2.2). Lo documento t
 
 **Outfit**, una sans geométrica, es la única familia. Se autoaloja en woff2 con los pesos **400 y 700**. Fallback: Helvetica, Arial.
 
-- **Titulares**: 700, tracking −0.02em, interlineado muy cerrado (~0.92 en h1/h2) y `text-wrap: balance`. Los tamaños son fluidos con `clamp()`; en **Tipografía** está el máximo en desktop y en cada estilo, la fórmula.
+- **Titulares**: 700, tracking −0.02em, interlineado muy cerrado (~0.92 en h1/h2) y `text-wrap: balance`. **h1 y h2 comparten la misma regla** (hasta 72px); el h2 es el titular normal de cada sección. Variantes por clase: `.smaller` y `.smaller-2` en h1/h2, y `.bigger`, `.medium`, `.smaller` y `.figure` en h3. Los tamaños son fluidos con `clamp()`; en **Tipografía** está el máximo en desktop y en cada estilo, la fórmula.
 - **Patrón firma**: frase en `ink` con la idea clave en `<em>` naranja (sin cursiva). Una frase resaltada por titular.
   > La plataforma que *genera informes financieros profesionales*
 - **Eyebrow**: en MAYÚSCULAS y naranja, encima del titular, a menudo como pregunta ("¿QUÉ ES BALANZIA?").
@@ -539,7 +539,7 @@ Fuente de verdad: `tokens.json` (en esta carpeta) y `DESIGN.md` en la raíz del 
 
 | Token | Claro | Oscuro | Uso |
 | --- | --- | --- | --- |
-| `primary` | `#ff6f00` | `#ff6f00` | Naranja de marca (--main-color). Botones, <em> de titulares, eyebrows, links, foco. ⚠ Como texto sobre crema (2.6:1) o blanco (2.8:1) no llega a 3:1: reservar para titulares ≥24px en negrita o, mejor, sobre fondo oscuro (5.5:1). |
+| `primary` | `#ff6f00` | `#ff6f00` | Naranja de marca (--main-color). Botones, `<em>` de titulares, eyebrows, links, foco. ⚠ Como texto sobre crema (2.6:1) o blanco (2.8:1) no llega a 3:1: reservar para titulares ≥24px en negrita o, mejor, sobre fondo oscuro (5.5:1). |
 | `on-primary` | `#ffffff` | `#ffffff` | Texto sobre bloques naranja. ⚠ Blanco sobre #ff6f00 da 2.8:1: el botón actual no cumple AA; ver README › Accesibilidad. |
 | `surface` | `#f7f5f0` | `#252525` | Fondo de sección por defecto: crema en .theme-color-light, gris casi negro en .theme-color-dark. |
 | `surface-alt` | `#ffffff` | `rgba(255,255,255,0.09)` | Sección o card blanca (.bg-light-3 / .theme-color-white). En oscuro equivale a .bg-lighter (blanco al 9% sobre #252525). |
@@ -573,15 +573,19 @@ Familia: Outfit 400/700 (`"Outfit", Helvetica, Arial, sans-serif`). Iconos: pict
 | Estilo | Tamaño máx. | Peso | Interlineado | Tracking | Uso |
 | --- | --- | --- | --- | --- | --- |
 | `display-hero` | 96px | 700 | 1.2 | 0.005em | h1 del hero slider. clamp(3rem, 8vw, 6rem); blanco sobre vídeo con overlay. |
-| `h1` | 72px | 700 | 0.92 | -0.02em | h1/h2 de sección. clamp(2.5rem, 6vw, 4.5rem), line-height 1.38ch, text-wrap: balance. |
-| `h2-smaller` | 44px | 700 | 1.05 | -0.02em | h2.smaller. clamp(1.6rem, 2vw, 2.75rem). |
+| `h1` | 72px | 700 | 0.92 | -0.02em | h1 de página. Comparte regla con h2: clamp(2.5rem, 6vw, 4.5rem), line-height 1.38ch (≈0.92), padding-bottom 0.5ch, text-wrap: balance. |
+| `h2` | 72px | 700 | 0.92 | -0.02em | h2 de sección: mismo tamaño que h1 (regla compartida h1, h2). Es el titular habitual de cada sección, con la idea clave en `<em>` naranja. |
+| `h2-smaller` | 44px | 700 | 0.92 | -0.02em | h1/h2 con clase .smaller: clamp(1.6rem, 2vw, 2.75rem). Titulares secundarios y de bloques interiores. |
+| `h2-smaller-2` | 52.8px | 700 | 0.92 | -0.02em | h1/h2 con clase .smaller-2: clamp(1.3rem, 1.8vw, 3.3rem). Escala más agresiva: muy pequeño en móvil, grande en pantallas anchas. |
 | `h3-figure` | 44px | 700 | 1 | -0.02em | h3.figure: cifras destacadas y contadores (naranja en oscuro). |
-| `h3` | 32px | 700 | 1.05 | -0.02em | clamp(1.6rem, 5vw, 2rem). En el slider de home baja a 400 con <em> en negrita. |
+| `h3-bigger` | 44px | 700 | 1.07 | -0.02em | h3.bigger: clamp(1.8rem, 5vw, 2.75rem). |
+| `h3` | 32px | 700 | 1.07 | -0.02em | h3 base: clamp(1.6rem, 5vw, 2rem), line-height 1.6ch (≈1.07), margin-bottom 0.6ch. En el slider de home baja a 400 con `<em>` en negrita. |
 | `h3-medium` | 25.6px | 700 | 1.2 | -0.02em | h3.medium: títulos de card. clamp(1.4rem, 2.2vw, 1.6rem). |
+| `h3-smaller` | 24px | 700 | 1.2 | -0.02em | h3.smaller: clamp(1.45rem, 5vw, 1.5rem), line-height 1.2. Títulos de cards numeradas y de planes de precio. |
 | `sub-heading` | 25.6px | 400 | 1.4 | — | .sub-heading tras h1/h2. clamp(1.2rem, 4vw, 1.6rem). |
 | `h4-label` | 17.6px | 400 | 1.2 | 0.05em | h4 en MAYÚSCULAS. El CSS pide 300 pero ese peso no se carga: se ve a 400. |
 | `body-lg` | 22.4px | 400 | 1.4 | -0.01em | p.bigger y entradillas. clamp(1.2rem, 4vw, 1.4rem). |
-| `body` | 18px | 400 | 1.4 | -0.01em | Párrafo. clamp(1rem, 2vw, 18px); <strong> a 700. El CSS pide 300; se ve a 400. |
+| `body` | 18px | 400 | 1.4 | -0.01em | Párrafo. clamp(1rem, 2vw, 18px); `<strong>` a 700. El CSS pide 300; se ve a 400. |
 | `eyebrow` | 18px | 400 | 1.4 | — | .header-tag: MAYÚSCULAS, color primary, margin-bottom 2ch. |
 | `caption` | 14px | 400 | 1.4 | 0.02em | Textos de footer (0.87rem, blanco al 80%) y figcaption (0.8em). |
 | `nav` | 12.8px | 400 | 1.5 | 0.3em | Menú desktop: MAYÚSCULAS, tracking 0.3ch. clamp(0.6rem, 3vw, 0.8rem). |

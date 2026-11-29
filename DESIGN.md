@@ -55,6 +55,17 @@ typography:
     fontFamily: Outfit
     fontSize: clamp(1.6rem, 2vw, 2.75rem)
     fontWeight: 700
+    lineHeight: 1.38ch
+    letterSpacing: -0.02em
+  h2-smaller-2:
+    fontFamily: Outfit
+    fontSize: clamp(1.3rem, 1.8vw, 3.3rem)
+    fontWeight: 700
+    letterSpacing: -0.02em
+  h3-bigger:
+    fontFamily: Outfit
+    fontSize: clamp(1.8rem, 5vw, 2.75rem)
+    fontWeight: 700
     letterSpacing: -0.02em
   h3:
     fontFamily: Outfit
@@ -62,6 +73,16 @@ typography:
     fontWeight: 700
     lineHeight: 1.6ch
     letterSpacing: -0.02em
+  h3-medium:
+    fontFamily: Outfit
+    fontSize: clamp(1.4rem, 2.2vw, 1.6rem)
+    fontWeight: 700
+    lineHeight: 1.2
+  h3-smaller:
+    fontFamily: Outfit
+    fontSize: clamp(1.45rem, 5vw, 1.5rem)
+    fontWeight: 700
+    lineHeight: 1.2
   h3-figure:
     fontFamily: Outfit
     fontSize: clamp(2.5rem, 5vw, 2.75rem)
@@ -205,6 +226,7 @@ El sistema funciona por **temas de sección**: cada bloque lleva `.theme-color-l
 - **Una sola familia: Outfit** (geométrica sans), autoalojada en woff2. En la home solo se cargan **400 y 700** (el 900 está declarado pero no se usa). Fallback `Helvetica, Arial, sans-serif`.
 - Hero slider: h1 a 96px en desktop, peso 700, blanco sobre vídeo/imagen.
 - h1/h2 de sección: hasta 72px (`clamp(2.5rem, 6vw, 4.5rem)`), 700, tracking −0.02em, interlineado ajustado (~0.92), `text-wrap: balance` (desactivado <530px).
+- **h1 y h2 comparten la misma regla** (`font-styles.css`, `h1, h2 { … }`): el h2 es el titular normal de cada sección y mide lo mismo que el h1. Variantes por clase en h1/h2: `.smaller` (`clamp(1.6rem, 2vw, 2.75rem)`) y `.smaller-2` (`clamp(1.3rem, 1.8vw, 3.3rem)`). En h3: `.bigger` (hasta 2.75rem), `.medium` (1.4–1.6rem, line-height 1.2), `.smaller` (1.45–1.5rem, line-height 1.2; títulos de cards numeradas y planes) y `.figure` (cifras, hasta 2.75rem).
 - Patrón firma: frase en gris oscuro con **la parte clave en `<em>` naranja** (sin cursiva).
 - Eyebrow `.header-tag`: mayúsculas, naranja, mismo cuerpo que el párrafo, `margin-bottom: 2ch`.
 - h4 como etiqueta: mayúsculas, tracking 0.05ch.
