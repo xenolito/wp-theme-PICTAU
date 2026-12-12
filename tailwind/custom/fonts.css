@@ -34,7 +34,7 @@
 	font-family: "pictauicons";
 	/* font-display: swap; */
 	font-display: optional;
-	src: url("/wp-content/themes/pictau/theme/fonts/pictauicons.woff2") format("woff2");
+	src: url("./fonts/pictauicons.woff2") format("woff2");
 	font-weight: normal;
 	font-style: normal;
 	font-display: block;
