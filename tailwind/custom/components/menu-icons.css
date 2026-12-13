@@ -1,0 +1,76 @@
+.menu-item.has-menu-icon > a {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+}
+
+.menu-item-icon {
+	--icon-bleed-x: 0px;
+	--icon-bleed-y: 0px;
+
+	position: relative;
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	color: var(--main-color);
+	transition: color 300ms var(--ease-out-5);
+
+	&::before {
+		content: "";
+		position: absolute;
+		inset: calc(var(--icon-bleed-y) * -1) calc(var(--icon-bleed-x) * -1);
+		background: color-mix(in srgb, var(--main-color) 10%, transparent);
+		transition:
+			inset 300ms var(--ease-out-5),
+			background-color 300ms var(--ease-out-5),
+			border-radius 300ms var(--ease-out-5);
+	}
+
+	svg {
+		position: relative;
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+}
+
+.menu-item.has-menu-icon > a:is(:hover, :focus-visible) .menu-item-icon {
+	color: white;
+
+	&::before {
+		background: var(--main-color);
+	}
+}
+
+.main-nav-desktop-submenus-wrap .menu-item.has-menu-icon > a:is(:hover, :focus-visible) .menu-item-icon {
+	--icon-bleed-x: 0.6ch;
+	--icon-bleed-y: 0.6ch;
+
+	&::before {
+		border-radius: 6px 0 0 6px;
+	}
+}
+
+.sub-menu:has(> .has-menu-icon) {
+	gap: 1.125rem !important;
+}
+
+.main-nav-desktop-submenus-wrap .sub-menu-container .sub-menu .menu-item.has-menu-icon > a {
+	gap: 1.25rem;
+	padding-left: 0;
+	padding-right: 1.5ch;
+}
+
+.main-nav-mobile #primary-menu .menu-item.has-menu-icon {
+	white-space: normal;
+
+	& + .has-menu-icon {
+		margin-top: 1.125rem;
+	}
+
+	> a {
+		padding-right: 1rem;
+		line-height: 1.35;
+	}
+}

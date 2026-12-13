@@ -417,6 +417,19 @@ if (!class_exists('Main_Nav_Walker')) {
 				$submenuIcon .= '<svg class="icon icon-tabler icon-tabler-chevron-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>';
 			}
 
+			$menuIcon = '';
+			foreach ($classes as $class) {
+				if (! is_string($class) || ! preg_match('/^menu-icon-([a-z0-9-]+)$/', $class, $icon_match)) {
+					continue;
+				}
+				$icon_file = 'tabler-' . $icon_match[1] . '.svg';
+				if (file_exists(wp_upload_dir()['basedir'] . '/' . $icon_file)) {
+					$menuIcon = '<span class="menu-item-icon">' . get_svg($icon_file, array('stroke-width' => '1.5', 'aria-hidden' => 'true', 'focusable' => 'false')) . '</span>';
+					$class_names .= ' has-menu-icon';
+				}
+				break;
+			}
+
 			! empty($class_names)
 				and $class_names = ' class="' . esc_attr($class_names) . '"';
 
@@ -455,6 +468,7 @@ if (!class_exists('Main_Nav_Walker')) {
 			$item_output = $args->before
 				. $linkTagStart
 				. $args->link_before
+				. $menuIcon
 				. $title
 				. $submenuIcon
 				. $linkTagEnd

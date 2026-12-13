@@ -1,0 +1,4 @@
+#page:has(.transparent-header) #masthead:not(.scrolledHeader) .main-header-wrap .menu-bt a {
+	--button-bg-color-hover: white;
+	--button-txt-color-hover: var(--navy-color, var(--bg-color-theme-dark));
+}

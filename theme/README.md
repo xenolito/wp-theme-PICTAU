@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.23.1
+- **Versión:** 7.24.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -1587,7 +1587,8 @@ Fuente en `tailwind/` → `theme/style.css`.
 - Los colores de marca se definen por proyecto en `tailwind/custom/components/all-themes.css` via variables CSS (`--brand-color-rgb`, etc.)
 - **Orden de compilación de `tailwind/custom/components/`**: todos los ficheros de ese directorio se importan automáticamente vía `@import-glob` (orden alfabético), **excepto** `components.css`, `all-themes.css` y `style.css`, que se excluyen de ese glob y se importan explícitamente al final, en ese orden fijo (`components` → `all-themes` → `style`), para que ganen siempre la cascada frente al resto de componentes sin depender de `!important`. Ver `tailwind/tailwind.css`. Cualquier otro fichero nuevo en `components/` entra automáticamente en el glob salvo que se añada también a esa lista de exclusión.
 - **Cabecera transparente**: una sección con `.transparent-header` dentro de `#page` deja el masthead transparente, con logo y menú en blanco. La cabecera fija pasa a su estado sólido (`scrolledHeader`) cuando el scroll supera el final de la primera sección `#content .slider`, `#content .entry-header` o, si no hay ninguna de las dos, `#content .transparent-header`.
-- **Botones del menú (`menu-bt`)**: un elemento de menú con la clase `menu-bt` se pinta como botón (Apariencia → Menús → Clases CSS). Iconos combinables: `bt-icon-login` (icono de usuario delante del texto) y `bt-icon-arrow` (la flecha de los botones `.arrow` del tema detrás del texto, que se desplaza en hover). Ej.: `menu-bt bt-icon-arrow`.
+- **Botones del menú (`menu-bt`)**: un elemento de menú con la clase `menu-bt` se pinta como botón (Apariencia → Menús → Clases CSS). Iconos combinables: `bt-icon-login` (icono de usuario delante del texto) y `bt-icon-arrow` (la flecha de los botones `.arrow` del tema detrás del texto, que se desplaza en hover). Ej.: `menu-bt bt-icon-arrow`. Con la cabecera transparente (antes de pasar a `scrolledHeader`), el hover del botón usa el de los temas oscuros: fondo blanco y texto oscuro (`--navy-color` si el proyecto la define; si no, `--bg-color-theme-dark`), en `tailwind/custom/components/header-cta.css`.
+- **Iconos en elementos de menú (`menu-icon-<nombre>`)**: con la clase `menu-icon-<nombre>` (Apariencia → Menús → Clases CSS), `Main_Nav_Walker` inserta delante del texto el SVG en línea `tabler-<nombre>.svg` de la raíz de Medios (trazo 1,5, `currentColor`), dentro de un cuadrado de 36px con fondo del color principal al 10 % que pasa al color principal con el icono blanco en hover (en el submenú de escritorio ese fondo crece a sangre hasta el borde izquierdo y todo el alto del resaltado gris del elemento, con el icono centrado); el `<li>` recibe `has-menu-icon`. Si el archivo no existe, el elemento se pinta sin icono. Los submenús con iconos separan sus elementos la mitad de su alto (18px), en escritorio y en móvil, y en móvil el texto puede partirse en dos líneas. Estilos en `tailwind/custom/components/menu-icons.css`. Ej.: `menu-icon-building-bank`.
 
 ---
 
