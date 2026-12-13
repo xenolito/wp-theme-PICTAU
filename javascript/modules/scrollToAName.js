@@ -30,6 +30,16 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
+	const getLayoutTop = element => {
+		let top = 0
+		let current = element
+		while (current) {
+			top += current.offsetTop
+			current = current.offsetParent
+		}
+		return top
+	}
+
 	const getTargetScrollY = ({ target, offset = 0 }) => {
 		if (typeof target === 'number') {
 			return Math.max(0, target)
@@ -38,8 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const targetElement = typeof target === 'string' ? safeQuerySelector(target) : target
 		if (!targetElement) return null
 
-		const absoluteTop = targetElement.getBoundingClientRect().top + window.scrollY
-		return Math.max(0, absoluteTop - (offset ?? 0))
+		return Math.max(0, getLayoutTop(targetElement) - (offset ?? 0))
 	}
 
 	const scrollWithEngine = ({ target, offset, onComplete }) => {
@@ -86,15 +95,23 @@ document.addEventListener('DOMContentLoaded', () => {
 			return
 		}
 
+		const targetY = getTargetScrollY({ target, offset: offset ?? 0 })
+		if (targetY === null) return
+
 		gsap.to(window, {
 			duration: 0.7,
 			scrollTo: {
-				y: target,
-				offsetY: offset ?? 0,
+				y: targetY,
 			},
 			ease: 'expo.inOut',
 			onComplete,
 		})
+	}
+
+	const getScrollMarginTop = selector => {
+		const element = typeof selector === 'string' ? safeQuerySelector(selector) : selector
+		if (!element) return 0
+		return parseFloat(getComputedStyle(element).scrollMarginTop) || 0
 	}
 
 	const linkToSamePage = linkElement => {
@@ -107,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (safeQuerySelector(`#${target}`) || !filteredTarget) {
 			scrollWithEngine({
 				target: filteredTarget ? `#${filteredTarget}` : 0,
-				offset: 0,
+				offset: filteredTarget ? getScrollMarginTop(`#${filteredTarget}`) : 0,
 			})
 		}
 	}
@@ -144,18 +161,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	if (window.location.hash) {
 		const target = window.location.hash.split('#')[1]
-		scrollWithEngine({
-			target: `#${target}`,
-			offset: 0,
-			// Al llegar desde otra página (navegación real, no interceptada por el
-			// click handler de arriba), el navegador escribe el hash en la URL antes
-			// de que este script pueda hacer nada. Lo quitamos al terminar el scroll
-			// para que el resultado sea el mismo que al navegar dentro de la misma
-			// página: la URL no se queda con el hash.
-			onComplete: () => {
-				history.replaceState(null, '', window.location.pathname + window.location.search)
-			},
-		})
+		const targetSelector = `#${target}`
+
+		const scrollToHashTarget = (attempt = 0) => {
+			scrollWithEngine({
+				target: targetSelector,
+				offset: getScrollMarginTop(targetSelector),
+				onComplete: () => {
+					const expectedY = getTargetScrollY({ target: targetSelector, offset: getScrollMarginTop(targetSelector) })
+					if (expectedY !== null && Math.abs(expectedY - window.scrollY) > 2 && attempt < 3) {
+						scrollToHashTarget(attempt + 1)
+						return
+					}
+					history.replaceState(null, '', window.location.pathname + window.location.search)
+				},
+			})
+		}
+
+		if (document.readyState === 'complete') {
+			scrollToHashTarget()
+		} else {
+			window.addEventListener('load', () => scrollToHashTarget(), { once: true })
+		}
 	}
 
 	// Preserve hash when switching languages with Polylang
