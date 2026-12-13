@@ -2771,5 +2771,37 @@ add_action('deleted_term', function ($term_id, $tt_id, $taxonomy) {
 }, 10, 3);
 
 
+/**
+ * Redirecciones 301 de URLs antiguas a las nuevas (rutas relativas a la home).
+ * Solo actúan cuando la URL antigua da 404, así que nunca tapan una página existente.
+ */
+function pictau_redirects_301_map() {
+	return apply_filters( 'pictau_redirects_301', array() );
+}
+
+function pictau_redirects_301() {
+	if ( ! is_404() ) {
+		return;
+	}
+	$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
+	$home = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+	if ( '' !== $home && 0 === strpos( $path, $home . '/' ) ) {
+		$path = substr( $path, strlen( $home ) + 1 );
+	}
+	$map = pictau_redirects_301_map();
+	if ( ! isset( $map[ $path ] ) ) {
+		return;
+	}
+	$target = home_url( user_trailingslashit( trim( $map[ $path ], '/' ) ) );
+	$query  = wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY );
+	if ( $query ) {
+		$target .= '?' . $query;
+	}
+	wp_safe_redirect( $target, 301, 'pictau' );
+	exit;
+}
+add_action( 'template_redirect', 'pictau_redirects_301', 1 );
+
+
 require get_template_directory() . '/inc/catalog.php';
 require get_template_directory() . '/inc/slide-cpt.php';

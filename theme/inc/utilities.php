@@ -2090,7 +2090,7 @@ function pictau_is_faq_question_node( DOMNode $node ): bool {
 	return false;
 }
 
-function pictau_format_faqs_collapsable( string $html ): string {
+function pictau_format_faqs_collapsable( string $html, string $extra_classes = '' ): string {
 	if ( empty( trim( $html ) ) ) {
 		return '';
 	}
@@ -2137,7 +2137,8 @@ function pictau_format_faqs_collapsable( string $html ): string {
 		return $html;
 	}
 
-	$out = '<div class="wp-block-group pct-faqs collapsable is-layout-constrained wp-block-group-is-layout-constrained">';
+	$extra_classes = trim( $extra_classes );
+	$out           = '<div class="wp-block-group pct-faqs collapsable' . ( $extra_classes !== '' ? ' ' . esc_attr( $extra_classes ) : '' ) . ' is-layout-constrained wp-block-group-is-layout-constrained">';
 	foreach ( $faqs as $faq ) {
 		$question_text = $faq['q']->textContent;
 		$answer_html   = '';
@@ -2190,7 +2191,9 @@ function pictau_render_faq_group_block( string $block_content, array $block ): s
 		$inner_html .= $dom->saveHTML( $child );
 	}
 
-	return pictau_format_faqs_collapsable( $inner_html );
+	$extra_classes = implode( ' ', array_diff( preg_split( '/\s+/', trim( $classes ) ), [ 'pct-faqs', 'collapsable', '' ] ) );
+
+	return pictau_format_faqs_collapsable( $inner_html, $extra_classes );
 }
 
 add_filter( 'render_block_core/group', 'pictau_render_group_link_block', 20, 2 );

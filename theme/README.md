@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.27.0
+- **Versión:** 7.28.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -363,6 +363,8 @@ Cualquier bloque de **Grupo** de Gutenberg con las clases CSS `pct-faqs collapsa
 - El HTML del bloque se transforma mediante `pictau_format_faqs_collapsable()` en la estructura `.pct-faqs.collapsable` / `.faq` que gestiona `javascript/modules/faqs.js`.
 - `pictau_format_faqs_collapsable()` **siempre incluye `collapsable`** en el `<div>` raíz del output, ya que la función solo se invoca cuando se quiere el acordeón.
 - `faqs.js` solo activa el acordeón en elementos `.pct-faqs.collapsable` — un grupo con solo `pct-faqs` (sin `collapsable`) se renderiza tal cual y el JS no lo toca.
+- Las clases adicionales del grupo (además de `pct-faqs collapsable`) se conservan en el `<div>` raíz del acordeón.
+- Con la clase `open-first` (`pct-faqs collapsable open-first`), la primera pregunta empieza desplegada.
 
 **Patrón de parseo:** igual que el de las FAQs de las categorías de producto (ver sección anterior).
 
@@ -1564,7 +1566,7 @@ Capturas de la app apiladas en ventanas con desfase en profundidad, que rotan so
 | `data-screensdeck_kenburns` | `true` | `false` desactiva el zoom lento de la captura del frente |
 | `data-screensdeck_depth` | `3` | Ventanas visibles en el mazo |
 
-Variables CSS en `.screens-deck`: `--deck-bar-color` (color de la barra), `--deck-shade-color` (velo de las ventanas de detrás), `--deck-shadow-color` (sombra de las ventanas) y `--deck-step` (desfase vertical entre ventanas). Los tres colores usan `--navy-color` si el proyecto la define y, si no, `#15212E`. Los puntos de la barra y el brillo bajo el mazo usan `--main-color`. Se puede combinar con `data-anim_any` en el mismo Grupo para su entrada. CSS en `tailwind/custom/components/screens-deck.css`.
+Variables CSS en `.screens-deck`: `--deck-bar-color` (color de la barra), `--deck-shade-color` (velo de las ventanas de detrás), `--deck-shade-strength` (multiplica la intensidad de ese velo, que por defecto es un 5 % por cada puesto hacia el fondo; `1` por defecto), `--deck-shadow-color` (sombra de las ventanas) y `--deck-step` (desfase vertical entre ventanas). Los tres colores usan `--navy-color` si el proyecto la define y, si no, `#15212E`. Los puntos de la barra y el brillo bajo el mazo usan `--main-color`. Se puede combinar con `data-anim_any` en el mismo Grupo para su entrada. CSS en `tailwind/custom/components/screens-deck.css`.
 
 ---
 
@@ -2165,6 +2167,19 @@ Al activar el tema, se importan automáticamente a la biblioteca de medios todas
 **Idempotente:** cada import queda marcado con el meta `_pictau_bundled_asset` en el adjunto; en reactivaciones posteriores del tema no se duplica. Si el fichero ya existía previamente en la biblioteca con el mismo nombre (subido a mano antes de existir esta funcionalidad), se reutiliza ese adjunto en vez de crear uno nuevo con sufijo `-1`. Si el usuario borra el adjunto de la biblioteca, se vuelve a crear en la siguiente activación del tema (mismo comportamiento que la categoría `home` de `slide_category`, ver arriba).
 
 Para añadir una nueva imagen por defecto al framework, basta con colocar el fichero en `theme/assets/` — no requiere tocar código.
+
+## Redirecciones 301 (`pictau_redirects_301`)
+
+`theme/inc/template-functions.php` redirige con un 301 las URLs antiguas a las nuevas. Solo actúa cuando la URL antigua da 404, así que nunca tapa una página que exista. Conserva la query string (por ejemplo, los `utm_*`) y envía la cabecera `X-Redirect-By: pictau`.
+
+El mapa empieza vacío. Las rutas van relativas a la home, sin barras, y se añaden con el filtro `pictau_redirects_301` (o directamente en el array de `pictau_redirects_301_map()` del proyecto):
+
+```php
+add_filter( 'pictau_redirects_301', function ( $map ) {
+	$map['ruta-antigua'] = 'ruta-nueva';
+	return $map;
+} );
+```
 
 ## Notas
 

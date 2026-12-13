@@ -71,6 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
 					}
 				})
 			})
+			if (this.faqGroup.classList.contains('open-first')) {
+				this.openFaq(this.faqs[0])
+			}
 			this.faqGroup.style.opacity = '1'
 			this.fixPinnedSectionsSideEffects()
 		}

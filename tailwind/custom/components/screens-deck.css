@@ -55,7 +55,7 @@
 			inset: 0;
 			z-index: 2;
 			background: var(--deck-shade-color);
-			opacity: var(--shade);
+			opacity: calc(var(--shade) * var(--deck-shade-strength, 1));
 			pointer-events: none;
 		}
 
