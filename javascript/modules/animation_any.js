@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				triggerstart = null,
 				markers = false,
 				nextanim = false, // next animation to play after this one: '.selector' or '.selector, 1.5' where 1.5 is seconds to wait after completion
+				after = false, // keeps its own trigger but never starts before another element: '.selector' or '.selector, 0.6' where 0.6 is seconds since that element started
 				callback = false, // callback function to call after animation complete
 				slideamount = 100,
 				scalestart = 3, // blurIn: initial scale per character before animating to 1
@@ -156,6 +157,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (this.matchmedia) this.mquery = window.matchMedia(`(${this.matchmedia})`)
 
 			this.nextanim = nextanim
+			this.after = after
+			this.startedAt = null
 			this.callback = callback
 			this.hasStarted = false // se pone a true la primera vez que play() arranca de verdad el timeline (ver play() y el ScrollTrigger de isCycleContent)
 
@@ -236,6 +239,33 @@ document.addEventListener('DOMContentLoaded', () => {
 			nextAnimation.resetChainedTarget()
 		}
 
+		afterRemaining = () => {
+			const previous = this.afterElement.headerAnimation
+			if (!previous) return Infinity
+			if (!previous.timeLine) return 0
+			if (previous.startedAt === null) return Infinity
+			return this.afterDelay - (performance.now() - previous.startedAt) / 1000
+		}
+
+		holdUntilAfter = () => {
+			if (!this.afterElement || this._afterReleased) return false
+			if (this.afterRemaining() <= 0) return false
+			this.timeLine.pause(0)
+			this.waitForAfter()
+			return true
+		}
+
+		waitForAfter = () => {
+			this._afterCall?.kill()
+			const remaining = this.afterRemaining()
+			this._afterCall = gsap.delayedCall(Number.isFinite(remaining) ? Math.max(remaining, 0) : 0.1, () => {
+				if (this.afterRemaining() > 0.001) return this.waitForAfter()
+				if (this.trigger && this.trigger.scroll() < this.trigger.start) return
+				this._afterReleased = true
+				this.timeLine.play()
+			})
+		}
+
 		setupAnimation = () => {
 			this.timeLine = gsap.timeline({
 				paused: !this.autoplay,
@@ -245,8 +275,23 @@ document.addEventListener('DOMContentLoaded', () => {
 			// cascadas con --i, etc.) a la entrada real de este elemento, en vez de
 			// a su llegada al viewport: se añade cuando el timeline arranca y se
 			// quita cuando vuelve completamente a su inicio (reset por repeat).
-			this.timeLine.eventCallback('onStart', () => this.header.classList.add('anim-any-started'))
-			this.timeLine.eventCallback('onReverseComplete', () => this.header.classList.remove('anim-any-started'))
+			if (this.after) {
+				const parts = this.after.split(',')
+				const afterElement = document.querySelector(parts[0].trim())
+				this.afterDelay = parts[1] ? Number(parts[1].trim()) : 0.5
+				this.afterElement = afterElement?.hasAttribute('data-anim_any') ? afterElement : null
+			}
+
+			this.timeLine.eventCallback('onStart', () => {
+				if (this.holdUntilAfter()) return
+				this.startedAt = performance.now()
+				this.header.classList.add('anim-any-started')
+			})
+			this.timeLine.eventCallback('onReverseComplete', () => {
+				this.header.classList.remove('anim-any-started')
+				this.startedAt = null
+				this._afterReleased = false
+			})
 
 			if (this.nextanim) {
 				const parts = this.nextanim.split(',')

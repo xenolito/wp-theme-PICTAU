@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.25.0
+- **Versión:** 7.26.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -1283,6 +1283,7 @@ En el editor Gutenberg: panel **Atributos HTML** → preset **Anim Any**.
 | `data-anim_any_autoplay` | `true` | Si `true`, la animación arranca con ScrollTrigger al entrar en el viewport |
 | `data-anim_any_triggerstart` | — | Posición personalizada del ScrollTrigger (p.ej. `"center bottom"`) |
 | `data-anim_any_nextanim` | — | Encadena otro elemento al terminar esta animación |
+| `data-anim_any_after` | — | Conserva su disparador por scroll, pero nunca arranca antes que otro elemento. Ver [Orden con disparador propio](#orden-con-disparador-propio-after) |
 | `data-anim_any_callback` | — | Función JS global a ejecutar al completar la animación |
 | `data-anim_any_matchmedia` | — | Media query CSS (sin `@media`). P.ej. `"min-width: 1024px"` solo anima en desktop |
 | `data-anim_any_markers` | `false` | `true` activa los marcadores de debug de ScrollTrigger |
@@ -1351,6 +1352,24 @@ data-anim_any_nextanim="<selector>[, <tiempo>]"
   Acción
 </a>
 ```
+
+### Orden con disparador propio (`after`)
+
+```
+data-anim_any_after="<selector>[, <segundos>]"
+```
+
+El elemento mantiene su propio `ScrollTrigger` (arranca al entrar en el viewport), pero si le toca arrancar antes de que el elemento de `<selector>` lleve `<segundos>` animándose (por defecto `0.5`), espera hasta entonces sin mostrarse. Si ese elemento ya arrancó hace más tiempo, entra en cuanto llega al viewport, como siempre.
+
+Sirve para listas de bloques altos (pasos, cards en columna) en las que el primero va encadenado con `nextanim` al resto de la sección y los siguientes pueden entrar en pantalla antes de que la cadena llegue a él: con `after` se respeta el orden de lectura sin animar fuera de pantalla los que aún no se ven (algo que sí pasaría encadenándolos todos con `nextanim`, que quita el disparador por scroll).
+
+```html
+<div class="paso paso-1" data-anim_any>…</div>   <!-- destino del nextanim de la intro -->
+<div class="paso paso-2" data-anim_any data-anim_any_after=".paso-1, 0.6">…</div>
+<div class="paso paso-3" data-anim_any data-anim_any_after=".paso-2, 0.6">…</div>
+```
+
+Si el elemento de `<selector>` no tiene `data-anim_any` se ignora; si no se anima por su `matchmedia`, no se espera.
 
 ### Callback
 
@@ -1551,10 +1570,12 @@ Inclina un elemento hacia la posición del ratón, con suavizado. El módulo no 
 | `data-pointer_tilt` | — | Activa el módulo |
 | `data-pointer_tilt_max` | `8` | Inclinación máxima en grados |
 | `data-pointer_tilt_area` | `section` | Dónde se escucha el puntero: `window`, `self` o un selector que se busca con `closest()` desde el elemento |
-| `data-pointer_tilt_ease` | `0.08` | Suavizado por fotograma (0–1; más bajo, más lento) |
+| `data-pointer_tilt_until` | — | Selector de un elemento dentro del área en cuyo borde superior termina la zona activa; por debajo, el puntero cuenta como fuera |
+| `data-pointer_tilt_ease` | `0.08` | Suavizado por fotograma mientras sigue al puntero (0–1; más bajo, más lento) |
+| `data-pointer_tilt_return` | `1.6` | Duración (s) de la vuelta a la posición inicial al salir el puntero del área (o de la zona de `until`), con aceleración y frenada suaves |
 | `data-pointer_tilt_invert` | — | `true` invierte el sentido |
 
-Variables que escribe en el elemento: `--pointer-tilt-x` y `--pointer-tilt-y` (grados) y `--pointer-x` / `--pointer-y` (posición del puntero respecto al centro del elemento, de −1 a 1, normalizada por el tamaño del área). Mientras el puntero está en el área, el elemento lleva la clase `is-pointer-tilting`; al salir, vuelve a 0 suavemente. Con el sentido por defecto el elemento «mira» hacia el puntero.
+Variables que escribe en el elemento: `--pointer-tilt-x` y `--pointer-tilt-y` (grados) y `--pointer-x` / `--pointer-y` (posición del puntero respecto al centro del elemento, de −1 a 1, normalizada por el tamaño del área). Mientras el puntero está en el área, el elemento lleva la clase `is-pointer-tilting`; al salir, vuelve a 0 en el tiempo de `return`, empezando y terminando despacio. Si el puntero vuelve a entrar durante la vuelta, retoma el seguimiento desde donde esté. Con el sentido por defecto el elemento «mira» hacia el puntero.
 
 ```css
 .mi-tarjeta {
