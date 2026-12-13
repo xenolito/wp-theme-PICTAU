@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.21.0
+- **Versión:** 7.22.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -1499,6 +1499,23 @@ Instanciar cada `[data-anim_any]` hace `SplitType` (envuelve el texto en spans �
 - **Blindaje `requestIdleCallback` (v4.18.1):** el trabajo de layout de cada grupo diferido se ejecuta en tiempo muerto del navegador, fuera de cualquier frame de scroll activo, para que el reflow de crear el `ScrollTrigger` no produzca micro-jank. Se marca el grupo y se deja de observar de forma síncrona; solo la preparación se difiere. `timeout` de 500 ms como cota de seguridad (muy por debajo de lo que tarda el usuario en recorrer los 600 px de `rootMargin`), y fallback a `setTimeout` en Safari < 17.
 
 No hay nada que configurar por atributo: es automático y transparente. El único efecto observable es que un `[data-anim_any]` lejano no tiene su `headerAnimation` creado hasta que te acercas a él (relevante solo si algún código externo intenta llamar a `.play()` sobre un elemento que aún no ha entrado en el `rootMargin` — en ese caso, dale `data-anim_any_autoplay="0"` para forzar su instanciación eager).
+
+---
+
+## Mazo de capturas — `screens_deck.js`
+
+Capturas de la app apiladas en ventanas con desfase en profundidad, que rotan solas: cada `interval` segundos la ventana del frente sale con un giro hacia la derecha y pasa al fondo, y las demás avanzan un puesto con un pequeño rebote. Las ventanas de detrás se oscurecen ligeramente (más cuanto más al fondo) y la captura del frente hace un zoom lento (Ken Burns, con dirección alterna). Se pausa fuera de pantalla y con la pestaña oculta; con `prefers-reduced-motion: reduce` solo hace fundidos cruzados entre capturas.
+
+**Estructura en el editor:** un bloque Grupo (layout por defecto) con la clase `screens-deck` y el atributo `data-screensdeck`, y dentro un bloque Imagen por captura. El pie de foto (`figcaption`) de cada imagen se pinta como título de la barra de la ventana; la barra (color `--deck-bar-color` y tres puntos en `--main-color`) la dibuja el CSS, así que las capturas no deben incluir barra de ventana. Proporción de las capturas: 1393 × 950 (las que no coincidan se recortan con `object-fit: cover`). La primera imagen es la que se ve al frente al cargar.
+
+| Atributo (en el Grupo) | Default | Descripción |
+|---|---|---|
+| `data-screensdeck` | — | Activa el módulo |
+| `data-screensdeck_interval` | `4.5` | Segundos que cada captura está al frente (mínimo 1.5) |
+| `data-screensdeck_kenburns` | `true` | `false` desactiva el zoom lento de la captura del frente |
+| `data-screensdeck_depth` | `3` | Ventanas visibles en el mazo |
+
+Variables CSS en `.screens-deck`: `--deck-bar-color` (color de la barra), `--deck-shade-color` (velo de las ventanas de detrás), `--deck-shadow-color` (sombra de las ventanas) y `--deck-step` (desfase vertical entre ventanas). Los tres colores usan `--navy-color` si el proyecto la define y, si no, `#15212E`. Los puntos de la barra y el brillo bajo el mazo usan `--main-color`. Se puede combinar con `data-anim_any` en el mismo Grupo para su entrada. CSS en `tailwind/custom/components/screens-deck.css`.
 
 ---
 

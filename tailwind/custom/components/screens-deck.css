@@ -1,0 +1,114 @@
+.screens-deck {
+	--deck-step: 4.5%;
+	--deck-depth: 3;
+	--deck-bar-color: var(--navy-color, #15212e);
+	--deck-shade-color: var(--navy-color, #15212e);
+	--deck-shadow-color: var(--navy-color, #15212e);
+
+	position: relative;
+	display: grid;
+	width: min(100%, 44rem);
+	margin-inline: auto;
+	padding-top: calc((var(--deck-depth) - 1) * var(--deck-step) * 0.7);
+	-webkit-user-select: none;
+	user-select: none;
+
+	&::after {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		left: 10%;
+		right: 10%;
+		bottom: -6%;
+		height: 22%;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgb(from var(--main-color) r g b / 0.28), transparent);
+		filter: blur(18px);
+		pointer-events: none;
+	}
+
+	> figure {
+		--k: 0;
+		--shade: calc(var(--k) * 0.05);
+
+		position: relative;
+		grid-area: 1 / 1;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		max-width: none !important;
+		margin: 0 !important;
+		overflow: hidden;
+		background: white;
+		transform-origin: 50% 0%;
+		translate: 0 calc(var(--k) * var(--deck-step) * -1);
+		scale: calc(1 - var(--k) * 0.06);
+		z-index: calc(100 - var(--k));
+		will-change: transform, opacity;
+		box-shadow:
+			0 0 0 1px rgb(from var(--deck-shadow-color) r g b / 0.08),
+			0 40px 70px -30px rgb(from var(--deck-shadow-color) r g b / 0.55);
+
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			background: var(--deck-shade-color);
+			opacity: var(--shade);
+			pointer-events: none;
+		}
+
+		&:nth-child(2) {
+			--k: 1;
+		}
+
+		&:nth-child(3) {
+			--k: 2;
+		}
+
+		&:nth-child(n + 4) {
+			opacity: 0;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+			max-width: none;
+			aspect-ratio: 1393 / 950;
+			object-fit: cover;
+			transform-origin: 50% 50%;
+			pointer-events: none;
+			-webkit-user-drag: none;
+		}
+
+		figcaption {
+			order: -1;
+			position: relative;
+			z-index: 1;
+			display: flex;
+			align-items: center;
+			gap: 1.1em;
+			margin: 0 !important;
+			padding: 0.7em 1.1em;
+			background: var(--deck-bar-color);
+			color: rgb(255 255 255 / 0.75) !important;
+			font-size: clamp(0.7rem, 1.1vw, 0.85rem) !important;
+			line-height: 1.2;
+			letter-spacing: 0.02em;
+			text-align: left !important;
+
+			&::before {
+				content: "";
+				flex: none;
+				width: 2.62em;
+				height: 0.62em;
+				background:
+					radial-gradient(circle closest-side, var(--main-color) 96%, transparent) 0 50% / 0.62em 0.62em no-repeat,
+					radial-gradient(circle closest-side, rgb(from var(--main-color) r g b / 0.6) 96%, transparent) 1em 50% / 0.62em 0.62em no-repeat,
+					radial-gradient(circle closest-side, rgb(from var(--main-color) r g b / 0.3) 96%, transparent) 2em 50% / 0.62em 0.62em no-repeat;
+			}
+		}
+	}
+}
