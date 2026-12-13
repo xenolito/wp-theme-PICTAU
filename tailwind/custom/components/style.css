@@ -562,6 +562,29 @@ header.entry-header .header-canvas {
 	}
 }
 
+.bt-icon-arrow {
+	a {
+		display: inline-flex !important;
+		align-items: center;
+		justify-content: center;
+		column-gap: 1.2ch;
+
+		&::after {
+			content: "";
+			flex: none;
+			width: 1.6ch;
+			height: 1.6ch;
+			background-color: currentColor;
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='22'%3E%3Cline x1='40' y1='128' x2='216' y2='128'/%3E%3Cpolyline points='144 56 216 128 144 200'/%3E%3C/svg%3E") center / contain no-repeat;
+			transition: translate 0.3s cubic-bezier(0.2, 1, 0.3, 1);
+		}
+
+		&:hover::after {
+			translate: 0.3ch 0;
+		}
+	}
+}
+
 /*! Swiper default styles */
 [data-swiper] {
 	opacity: 0;

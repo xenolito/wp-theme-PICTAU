@@ -241,6 +241,13 @@ document.addEventListener('DOMContentLoaded', () => {
 				paused: !this.autoplay,
 			})
 
+			// Clase de estado para encadenar animaciones CSS de los hijos (barras,
+			// cascadas con --i, etc.) a la entrada real de este elemento, en vez de
+			// a su llegada al viewport: se añade cuando el timeline arranca y se
+			// quita cuando vuelve completamente a su inicio (reset por repeat).
+			this.timeLine.eventCallback('onStart', () => this.header.classList.add('anim-any-started'))
+			this.timeLine.eventCallback('onReverseComplete', () => this.header.classList.remove('anim-any-started'))
+
 			if (this.nextanim) {
 				const parts = this.nextanim.split(',')
 				const selector = parts[0].trim()

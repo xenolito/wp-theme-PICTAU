@@ -28,6 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			// easingFn,
 			separator: '.',
 			decimal: ',',
+			decimalPlaces: Number(el.dataset.counter_decimals || 0),
+			scrollSpyDelay: Number(el.dataset.counter_delay || 0),
 			duration: 2.0,
 			enableScrollSpy: true,
 			scrollSpyOnce: true,

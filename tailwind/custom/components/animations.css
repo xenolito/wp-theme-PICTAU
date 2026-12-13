@@ -596,3 +596,66 @@
 	max-width: none !important;
 	margin: 0 !important;
 }
+
+@media (prefers-reduced-motion: reduce) {
+	[data-anim_any][data-anim_any_matchmedia*="reduced-motion"] {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.cascade-children {
+		> * {
+			opacity: 0;
+			translate: 0 2rem;
+		}
+
+		&.anim-any-started > * {
+			animation: cascade-in 0.9s var(--ease-out-5) both;
+			animation-delay: calc(var(--cascade-start, 0.15s) + var(--i, 0) * var(--cascade-step, 0.14s));
+		}
+
+		> :nth-child(2) {
+			--i: 1;
+		}
+		> :nth-child(3) {
+			--i: 2;
+		}
+		> :nth-child(4) {
+			--i: 3;
+		}
+		> :nth-child(5) {
+			--i: 4;
+		}
+		> :nth-child(6) {
+			--i: 5;
+		}
+		> :nth-child(7) {
+			--i: 6;
+		}
+		> :nth-child(8) {
+			--i: 7;
+		}
+	}
+}
+
+@keyframes cascade-in {
+	from {
+		opacity: 0;
+		translate: 0 2rem;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+@keyframes blink-soft {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.35;
+	}
+}

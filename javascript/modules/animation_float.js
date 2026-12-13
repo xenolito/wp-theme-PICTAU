@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const floaters = document.querySelectorAll(`[data-${attributeId}]`)
 
 	if (!floaters.length) return
+	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 	// console.log('container wants to change bg color', bgcolorTriggers)
 
 	floaters.forEach(floater => {

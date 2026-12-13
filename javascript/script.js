@@ -259,7 +259,7 @@ const animateFixedHeaderOnScroll = () => {
 	const body = document.querySelector('body')
 	const header = document.querySelector('#masthead')
 
-	const target = document.querySelector('#content .slider') ?? document.querySelector('#content .entry-header')
+	const target = document.querySelector('#content .slider') ?? document.querySelector('#content .entry-header') ?? document.querySelector('#content .transparent-header')
 
 	const headerHeight = () => {
 		return header.getBoundingClientRect().height

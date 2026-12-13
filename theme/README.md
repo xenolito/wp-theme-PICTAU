@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.22.0
+- **Versión:** 7.23.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -1288,6 +1288,14 @@ En el editor Gutenberg: panel **Atributos HTML** → preset **Anim Any**.
 | `data-anim_any_markers` | `false` | `true` activa los marcadores de debug de ScrollTrigger |
 | `data-anim_any_log` | `false` | `true` activa logging en consola |
 
+**Clase `anim-any-started`:** al arrancar su timeline, el elemento recibe la clase `anim-any-started` (y la pierde si la animación se revierte por completo). Sirve para disparar animaciones CSS de los hijos cuando el bloque ya está entrando, no cuando la sección aparece en pantalla:
+
+```css
+.mi-bloque.anim-any-started .barra { animation: grow 1s both; }
+```
+
+**Cascada CSS de hijos (`.cascade-children`):** contenedor con `data-anim_any` cuyos hijos directos entran uno tras otro (fade + desplazamiento) cuando el contenedor recibe `anim-any-started`. El orden (`--i`) se asigna solo a los 8 primeros hijos; a partir del noveno, o para cambiar el orden, se indica con `style="--i:<n>"` en el hijo. Se ajusta con `--cascade-start` (retardo inicial) y `--cascade-step` (desfase entre hijos) en el contenedor.
+
 ### Tipos de animación
 
 | Valor | Descripción |
@@ -1502,6 +1510,21 @@ No hay nada que configurar por atributo: es automático y transparente. El únic
 
 ---
 
+## Contadores — `animation_counter.js`
+
+Anima cifras con CountUp.js al entrar en pantalla. Se activa con un contenedor `.pct-counter` que contenga el número en `.pct-counter-number` (preset **Counter** del panel de atributos HTML).
+
+| Atributo (en `.pct-counter-number`) | Default | Descripción |
+|---|---|---|
+| `data-counter_decimals` | `0` | Número de decimales de la cifra |
+| `data-counter_delay` | `0` | Retardo (ms) entre la entrada en pantalla y el arranque del conteo |
+
+```html
+<span class="pct-counter"><span class="pct-counter-number" data-counter_decimals="2" data-counter_delay="900">76,62</span> %</span>
+```
+
+---
+
 ## Mazo de capturas — `screens_deck.js`
 
 Capturas de la app apiladas en ventanas con desfase en profundidad, que rotan solas: cada `interval` segundos la ventana del frente sale con un giro hacia la derecha y pasa al fondo, y las demás avanzan un puesto con un pequeño rebote. Las ventanas de detrás se oscurecen ligeramente (más cuanto más al fondo) y la captura del frente hace un zoom lento (Ken Burns, con dirección alterna). Se pausa fuera de pantalla y con la pestaña oculta; con `prefers-reduced-motion: reduce` solo hace fundidos cruzados entre capturas.
@@ -1563,6 +1586,8 @@ Fuente en `tailwind/` → `theme/style.css`.
 - Dark mode: estrategia `class`
 - Los colores de marca se definen por proyecto en `tailwind/custom/components/all-themes.css` via variables CSS (`--brand-color-rgb`, etc.)
 - **Orden de compilación de `tailwind/custom/components/`**: todos los ficheros de ese directorio se importan automáticamente vía `@import-glob` (orden alfabético), **excepto** `components.css`, `all-themes.css` y `style.css`, que se excluyen de ese glob y se importan explícitamente al final, en ese orden fijo (`components` → `all-themes` → `style`), para que ganen siempre la cascada frente al resto de componentes sin depender de `!important`. Ver `tailwind/tailwind.css`. Cualquier otro fichero nuevo en `components/` entra automáticamente en el glob salvo que se añada también a esa lista de exclusión.
+- **Cabecera transparente**: una sección con `.transparent-header` dentro de `#page` deja el masthead transparente, con logo y menú en blanco. La cabecera fija pasa a su estado sólido (`scrolledHeader`) cuando el scroll supera el final de la primera sección `#content .slider`, `#content .entry-header` o, si no hay ninguna de las dos, `#content .transparent-header`.
+- **Botones del menú (`menu-bt`)**: un elemento de menú con la clase `menu-bt` se pinta como botón (Apariencia → Menús → Clases CSS). Iconos combinables: `bt-icon-login` (icono de usuario delante del texto) y `bt-icon-arrow` (la flecha de los botones `.arrow` del tema detrás del texto, que se desplaza en hover). Ej.: `menu-bt bt-icon-arrow`.
 
 ---
 
@@ -1756,7 +1781,8 @@ Sistema de modales disparados por click para alojar un formulario de Contact For
   - `data-modalform_input_name="<name del input hidden>"`
   - `data-modalform_input_data="<valor a asignar>"`, que admite tags de plantilla `{{title}}` (título del `<h1>` del documento), sustituidos vía `replaceTemplateTags`.
 - Ambos atributos de datos son **opcionales**: si el formulario no necesita input hidden (formulario genérico), el disparador puede omitirlos y el modal se abre igualmente sin tocar el formulario.
-- Al cerrar el modal, el input hidden rellenado se resetea a vacío (`resetPassedDataToForm`).
+- `data-modalform_input_name` puede apuntar también a un `<select>`: se selecciona la opción cuyo `value` coincida con `data-modalform_input_data` y se lanza el evento `change`. Así cada botón puede preseleccionar un motivo de contacto en un selector del formulario.
+- Al cerrar el modal, el campo rellenado se resetea a vacío (`resetPassedDataToForm`); en los `<select>` vuelve a la primera opción.
 
 Ejemplo de uso (ver `theme/inc/catalog.php`):
 

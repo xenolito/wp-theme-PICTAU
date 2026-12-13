@@ -108,15 +108,24 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		passDataToForm = (inputFieldTargetName, data) => {
-			this.inputTarget = this.form.querySelector(`input[name="${inputFieldTargetName}"]`)
+			this.inputTarget = this.form.querySelector(`input[name="${inputFieldTargetName}"], select[name="${inputFieldTargetName}"]`)
 
 			if (!this.inputTarget) return
+
+			if (this.inputTarget.tagName === 'SELECT') {
+				const option = [...this.inputTarget.options].find(opt => opt.value === data)
+				this.inputTarget.value = option ? option.value : ''
+				this.inputTarget.dispatchEvent(new Event('change', { bubbles: true }))
+				return
+			}
 
 			this.inputTarget.value = data ? data : ''
 		}
 
 		resetPassedDataToForm = () => {
-			if (this.inputTarget) this.inputTarget.value = ''
+			if (!this.inputTarget) return
+			this.inputTarget.value = ''
+			if (this.inputTarget.tagName === 'SELECT') this.inputTarget.dispatchEvent(new Event('change', { bubbles: true }))
 		}
 	}
 
