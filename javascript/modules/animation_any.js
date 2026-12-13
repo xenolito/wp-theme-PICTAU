@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				triggerstart = null,
 				markers = false,
 				nextanim = false, // next animation to play after this one: '.selector' or '.selector, 1.5' where 1.5 is seconds to wait after completion
-				after = false, // keeps its own trigger but never starts before another element: '.selector' or '.selector, 0.6' where 0.6 is seconds since that element started
+				after = false, // keeps its own trigger but never starts before another element: '.selector' or '.selector, 0.6' where 0.6 is seconds since that element started. Several options separated by ';', each optionally prefixed by a media query in parentheses: the first one that matches is used ('(min-width: 1100px) .a, 0; .b, 0.3')
 				callback = false, // callback function to call after animation complete
 				slideamount = 100,
 				scalestart = 3, // blurIn: initial scale per character before animating to 1
@@ -239,16 +239,36 @@ document.addEventListener('DOMContentLoaded', () => {
 			nextAnimation.resetChainedTarget()
 		}
 
+		parseAfter = after =>
+			after
+				.split(';')
+				.map(option => option.trim())
+				.filter(Boolean)
+				.map(option => {
+					const media = option.startsWith('(') ? option.slice(0, option.indexOf(')') + 1) : null
+					const [selector, delay] = (media ? option.slice(media.length) : option).split(',').map(part => part.trim())
+					const element = document.querySelector(selector)
+					return {
+						query: media ? window.matchMedia(media) : null,
+						element: element?.hasAttribute('data-anim_any') ? element : null,
+						delay: delay ? Number(delay) : 0.5,
+					}
+				})
+
+		currentAfter = () => this.afterOptions?.find(option => !option.query || option.query.matches)
+
 		afterRemaining = () => {
-			const previous = this.afterElement.headerAnimation
+			const option = this.currentAfter()
+			const previous = option?.element?.headerAnimation
+			if (!option?.element) return 0
 			if (!previous) return Infinity
 			if (!previous.timeLine) return 0
 			if (previous.startedAt === null) return Infinity
-			return this.afterDelay - (performance.now() - previous.startedAt) / 1000
+			return option.delay - (performance.now() - previous.startedAt) / 1000
 		}
 
 		holdUntilAfter = () => {
-			if (!this.afterElement || this._afterReleased) return false
+			if (!this.afterOptions || this._afterReleased) return false
 			if (this.afterRemaining() <= 0) return false
 			this.timeLine.pause(0)
 			this.waitForAfter()
@@ -275,12 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			// cascadas con --i, etc.) a la entrada real de este elemento, en vez de
 			// a su llegada al viewport: se añade cuando el timeline arranca y se
 			// quita cuando vuelve completamente a su inicio (reset por repeat).
-			if (this.after) {
-				const parts = this.after.split(',')
-				const afterElement = document.querySelector(parts[0].trim())
-				this.afterDelay = parts[1] ? Number(parts[1].trim()) : 0.5
-				this.afterElement = afterElement?.hasAttribute('data-anim_any') ? afterElement : null
-			}
+			if (this.after) this.afterOptions = this.parseAfter(this.after)
 
 			this.timeLine.eventCallback('onStart', () => {
 				if (this.holdUntilAfter()) return
