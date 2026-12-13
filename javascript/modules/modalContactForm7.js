@@ -96,11 +96,19 @@ document.addEventListener('DOMContentLoaded', () => {
 				const formInputData = link.dataset['modalform_input_data'] ? link.dataset['modalform_input_data'] : false
 				const formInputTargetName = link.dataset['modalform_input_name'] ? link.dataset['modalform_input_name'] : false
 
-				if (formInputTargetName) {
-					const processedData = this.replaceTemplateTags(formInputData, tags)
-					const dataToPass = processedData !== false ? processedData : formInputData
+				this.resetPassedDataToForm()
 
-					this.passDataToForm(formInputTargetName, dataToPass)
+				if (formInputTargetName) {
+					const names = formInputTargetName.split('|')
+					const values = formInputData ? formInputData.split('|') : []
+
+					names.forEach((name, i) => {
+						const value = values[i] !== undefined ? values[i] : false
+						const processedData = this.replaceTemplateTags(value, tags)
+						const dataToPass = processedData !== false ? processedData : value
+
+						this.passDataToForm(name.trim(), dataToPass)
+					})
 				}
 
 				this.modal.show({ closecallback: this.resetPassedDataToForm })
@@ -108,24 +116,29 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		passDataToForm = (inputFieldTargetName, data) => {
-			this.inputTarget = this.form.querySelector(`input[name="${inputFieldTargetName}"], select[name="${inputFieldTargetName}"]`)
+			const inputTarget = this.form.querySelector(`input[name="${inputFieldTargetName}"], select[name="${inputFieldTargetName}"], textarea[name="${inputFieldTargetName}"]`)
 
-			if (!this.inputTarget) return
+			if (!inputTarget) return
 
-			if (this.inputTarget.tagName === 'SELECT') {
-				const option = [...this.inputTarget.options].find(opt => opt.value === data)
-				this.inputTarget.value = option ? option.value : ''
-				this.inputTarget.dispatchEvent(new Event('change', { bubbles: true }))
+			this.inputTargets.push(inputTarget)
+
+			if (inputTarget.tagName === 'SELECT') {
+				const option = [...inputTarget.options].find(opt => opt.value === data)
+				inputTarget.value = option ? option.value : ''
+				inputTarget.dispatchEvent(new Event('change', { bubbles: true }))
 				return
 			}
 
-			this.inputTarget.value = data ? data : ''
+			inputTarget.value = data ? data : ''
 		}
 
 		resetPassedDataToForm = () => {
-			if (!this.inputTarget) return
-			this.inputTarget.value = ''
-			if (this.inputTarget.tagName === 'SELECT') this.inputTarget.dispatchEvent(new Event('change', { bubbles: true }))
+			this.inputTargets = this.inputTargets || []
+			this.inputTargets.forEach(inputTarget => {
+				inputTarget.value = ''
+				if (inputTarget.tagName === 'SELECT') inputTarget.dispatchEvent(new Event('change', { bubbles: true }))
+			})
+			this.inputTargets = []
 		}
 	}
 

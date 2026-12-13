@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.28.0
+- **Versión:** 7.29.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -1838,7 +1838,8 @@ Sistema de modales disparados por click para alojar un formulario de Contact For
   - `data-modalform_input_data="<valor a asignar>"`, que admite tags de plantilla `{{title}}` (título del `<h1>` del documento), sustituidos vía `replaceTemplateTags`.
 - Ambos atributos de datos son **opcionales**: si el formulario no necesita input hidden (formulario genérico), el disparador puede omitirlos y el modal se abre igualmente sin tocar el formulario.
 - `data-modalform_input_name` puede apuntar también a un `<select>`: se selecciona la opción cuyo `value` coincida con `data-modalform_input_data` y se lanza el evento `change`. Así cada botón puede preseleccionar un motivo de contacto en un selector del formulario.
-- Al cerrar el modal, el campo rellenado se resetea a vacío (`resetPassedDataToForm`); en los `<select>` vuelve a la primera opción.
+- **Varios campos a la vez:** `data-modalform_input_name` y `data-modalform_input_data` admiten varios valores separados por `|`, emparejados por posición. Por ejemplo, `necesidad|producto` + `Financiación empresarial|Capital circulante` preselecciona la necesidad y rellena el campo oculto `producto` con el caso concreto. Los campos pueden ser `input`, `select` o `textarea`.
+- Los campos rellenados se resetean a vacío (`resetPassedDataToForm`) al cerrar el modal y también antes de rellenarlos en cada apertura, para que no queden datos de un trigger anterior; en los `<select>` vuelve a la primera opción.
 
 Ejemplo de uso (ver `theme/inc/catalog.php`):
 
