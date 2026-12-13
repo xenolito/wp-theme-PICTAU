@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.24.1
+- **Versión:** 7.25.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -1539,6 +1539,31 @@ Capturas de la app apiladas en ventanas con desfase en profundidad, que rotan so
 | `data-screensdeck_depth` | `3` | Ventanas visibles en el mazo |
 
 Variables CSS en `.screens-deck`: `--deck-bar-color` (color de la barra), `--deck-shade-color` (velo de las ventanas de detrás), `--deck-shadow-color` (sombra de las ventanas) y `--deck-step` (desfase vertical entre ventanas). Los tres colores usan `--navy-color` si el proyecto la define y, si no, `#15212E`. Los puntos de la barra y el brillo bajo el mazo usan `--main-color`. Se puede combinar con `data-anim_any` en el mismo Grupo para su entrada. CSS en `tailwind/custom/components/screens-deck.css`.
+
+---
+
+## Inclinación hacia el puntero — `pointer_tilt.js`
+
+Inclina un elemento hacia la posición del ratón, con suavizado. El módulo no aplica ningún `transform`: escribe en el elemento variables CSS que usa el CSS del componente, así que se puede sumar a otras transformaciones o animaciones (por ejemplo, en un envoltorio por encima de un elemento que ya oscila).
+
+| Atributo | Default | Descripción |
+|---|---|---|
+| `data-pointer_tilt` | — | Activa el módulo |
+| `data-pointer_tilt_max` | `8` | Inclinación máxima en grados |
+| `data-pointer_tilt_area` | `section` | Dónde se escucha el puntero: `window`, `self` o un selector que se busca con `closest()` desde el elemento |
+| `data-pointer_tilt_ease` | `0.08` | Suavizado por fotograma (0–1; más bajo, más lento) |
+| `data-pointer_tilt_invert` | — | `true` invierte el sentido |
+
+Variables que escribe en el elemento: `--pointer-tilt-x` y `--pointer-tilt-y` (grados) y `--pointer-x` / `--pointer-y` (posición del puntero respecto al centro del elemento, de −1 a 1, normalizada por el tamaño del área). Mientras el puntero está en el área, el elemento lleva la clase `is-pointer-tilting`; al salir, vuelve a 0 suavemente. Con el sentido por defecto el elemento «mira» hacia el puntero.
+
+```css
+.mi-tarjeta {
+	transform-style: preserve-3d;
+	transform: rotateX(var(--pointer-tilt-x, 0deg)) rotateY(var(--pointer-tilt-y, 0deg));
+}
+```
+
+Solo escucha el puntero mientras el elemento está en pantalla. No se activa con `prefers-reduced-motion: reduce` ni en dispositivos sin ratón (táctiles). Para usarlo en un proyecto, descomenta su `import` en `javascript/script.js`.
 
 ---
 
