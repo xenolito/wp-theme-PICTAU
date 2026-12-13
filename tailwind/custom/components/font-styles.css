@@ -216,6 +216,16 @@ h4 {
 		.line:not(:first-of-type) {
 			margin-top: -0.35ch;
 		}
+
+		em {
+			padding-top: 0.175ch;
+			line-height: calc(1lh - 0.35ch);
+
+			.word {
+				line-height: calc(1lh + 0.35ch);
+				margin-block: -0.175ch;
+			}
+		}
 	}
 }
 
