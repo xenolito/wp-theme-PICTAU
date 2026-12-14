@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.29.2
+- **Versión:** 7.30.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -1736,6 +1736,8 @@ Entry: `javascript/script.js` → `theme/js/script.min.js`
 | `navigation_dot.js` | Navegación lateral por puntos para páginas one-page. Atributo: `data-dotnav`. |
 | `ModalWP.js` | Clase genérica de modal (OverlayScrollbars). Construye la estructura DOM del modal a partir de cualquier elemento pasado por constructor. No conoce `data-modalform`; solo lee `data-modal` como fallback de ID. Ver [Modales con formulario (Contact Form 7)](#modales-con-formulario-contact-form-7--modalwpjs--modalcontactform7js). |
 | `modalContactForm7.js` | Consumidor de `ModalWP.js` para modales con formulario CF7 disparados por click. Atributos: `data-modalform`, `data-modalform_target`, `data-modalform_input_name`, `data-modalform_input_data`. |
+| `formConditionalFields.js` | Muestra u oculta grupos de campos de un formulario según el valor de otro campo. Atributos: `data-showif`, `data-showif_values`. Ver [Formularios dinámicos](#formularios-dinámicos--formconditionalfieldsjs--formpresetjs). |
+| `formPreset.js` | Preselecciona campos de un formulario ya presente en la página desde tarjetas o botones de fuera. Atributos: `data-formpreset`, `data-formpreset_names`, `data-formpreset_values`. Ver [Formularios dinámicos](#formularios-dinámicos--formconditionalfieldsjs--formpresetjs). |
 | `contactForm7.js` | Eventos de formularios CF7 (validación, envío, checkboxes/radios custom). También usa `ModalWP.js` (sin formulario) para mostrar el mensaje de éxito tras el envío. |
 | `fluentbooking_timezone_dropdown_upward.js` | Fuerza que el desplegable de zona horaria de FluentBooking se abra siempre hacia arriba del trigger. Ver [Desplegable de zona horaria de FluentBooking — forzado hacia arriba](#desplegable-de-zona-horaria-de-fluentbooking--forzado-hacia-arriba). |
 | `video-trigger.js` | Vídeo con UI de play propia (YouTube, Vimeo, Livid). Atributo: `data-video_source`. Ver [Bloques Gutenberg — Vídeo con trigger de play propio](#bloques-gutenberg--vídeo-con-trigger-de-play-propio-video-triggerjs). |
@@ -1858,6 +1860,34 @@ Ejemplo de uso (ver `theme/inc/catalog.php`):
 **Icono de cerrar (`.icon-close`) accesible por teclado:** es un `<div>`, no un `<button>`, así que recibe `role="button"`, `tabindex="0"` y `aria-label="Cerrar"` en `setupModal()`, más un listener `keydown` propio (`Space`/`Enter`) en `setupModalCloseLinks()` para activarlo — un `<div>` no dispara `click` automáticamente con esas teclas. Al estar en el DOM justo después del contenido del formulario, el tabulador lo alcanza como último elemento del recorrido. Esto aplica a **cualquier** instancia de `ModalWP` (mismo código en la clase), incluida la modal de mensaje de error/éxito que `contactForm7.js` reutiliza tras un fallo de validación.
 
 **Focus trap (`setupFocusTrap()`):** el foco nunca sale de la modal mientras está abierta. En el keydown `Tab` sobre `this.modal`, si el foco está en el último elemento focuseable (normalmente `.icon-close`) el tabulador vuelve al primero; con `Shift+Tab` en el primero, va al último. La lista de elementos focuseables se recalcula en cada pulsación (no se cachea), ya que el contenido de la modal puede cambiar (`setModalContent()`).
+
+---
+
+## Formularios dinámicos — `formConditionalFields.js` / `formPreset.js`
+
+**`formConditionalFields.js`** muestra un grupo de campos solo mientras otro campo del mismo formulario tiene ciertos valores. El grupo es cualquier elemento dentro del `<form>` (en CF7, un `<div>` en la plantilla del formulario) con:
+
+- `data-showif="<name del campo que lo controla>"` (un `select`, un `input` o un grupo de radios/checkboxes).
+- `data-showif_values="<valor>|<valor 2>"`: valores que lo muestran.
+
+Mientras está oculto, el grupo lleva el atributo `hidden` y sus campos van deshabilitados, así que ni se validan ni se envían; por eso conviene que sean opcionales. Reacciona al `change` del campo que lo controla (también al que lanzan sin propagarse `modalContactForm7.js` y `formPreset.js`) y al reset del formulario, así que funciona igual en un formulario en línea que dentro de un modal. Si el CSS del proyecto da `display` al grupo, debe respetar `[hidden]` (p. ej. `.form-cond[hidden] { display: none; }`).
+
+```html
+<div class="form-cond" data-showif="necesidad" data-showif_values="Venta de empresa">
+  [select facturacion class:pct-select first_as_label "Facturación anual aproximada" "Menos de 1 M€" …]
+</div>
+```
+
+**`formPreset.js`** preselecciona campos de un formulario que ya está en la página (no en un modal) desde disparadores de fuera, como tarjetas de opción:
+
+- `data-formpreset="<selector del elemento que contiene el formulario>"`.
+- `data-formpreset_names="<name>|<name 2>"` y `data-formpreset_values="<valor>|<valor 2>"`, emparejados por posición. Un `select` solo toma un valor que exista entre sus opciones.
+
+Al hacer click, rellena los campos, lanza `change` en cada uno sin propagarse al formulario (CF7 no valida los campos vacíos) y, si el primer campo no está a la vista, hace scroll hasta el contenedor respetando su `scroll-margin-top`. Los disparadores de un mismo formulario llevan `aria-pressed="true"` mientras el formulario conserva sus valores, también si el usuario cambia el campo a mano o el formulario se resetea (útil para marcar la opción elegida con CSS). Los disparadores que no son botones ni enlaces reciben `role="button"` y `tabindex="0"`, y cualquier elemento con `role="button"` que no sea un botón ni un enlace se activa también con Enter y Espacio.
+
+```html
+<div class="opcion" data-formpreset="#formulario" data-formpreset_names="necesidad" data-formpreset_values="Venta de empresa">…</div>
+```
 
 ---
 
@@ -2174,7 +2204,7 @@ Para añadir una nueva imagen por defecto al framework, basta con colocar el fic
 
 `theme/inc/template-functions.php` redirige con un 301 las URLs antiguas a las nuevas. Solo actúa cuando la URL antigua da 404, así que nunca tapa una página que exista. Conserva la query string (por ejemplo, los `utm_*`) y envía la cabecera `X-Redirect-By: pictau`.
 
-El mapa empieza vacío. Las rutas van relativas a la home, sin barras, y se añaden con el filtro `pictau_redirects_301` (o directamente en el array de `pictau_redirects_301_map()` del proyecto):
+El mapa empieza vacío. Las rutas van relativas a la home, sin barras, y se añaden con el filtro `pictau_redirects_301` (o directamente en el array de `pictau_redirects_301_map()` del proyecto). El destino puede llevar un ancla (`contacto#demo`), que se añade al final de la URL, después de la query string:
 
 ```php
 add_filter( 'pictau_redirects_301', function ( $map ) {

@@ -2792,10 +2792,14 @@ function pictau_redirects_301() {
 	if ( ! isset( $map[ $path ] ) ) {
 		return;
 	}
-	$target = home_url( user_trailingslashit( trim( $map[ $path ], '/' ) ) );
+	$parts  = explode( '#', $map[ $path ], 2 );
+	$target = home_url( user_trailingslashit( trim( $parts[0], '/' ) ) );
 	$query  = wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY );
 	if ( $query ) {
 		$target .= '?' . $query;
+	}
+	if ( ! empty( $parts[1] ) ) {
+		$target .= '#' . $parts[1];
 	}
 	wp_safe_redirect( $target, 301, 'pictau' );
 	exit;
