@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (inputTarget.tagName === 'SELECT') {
 				const option = [...inputTarget.options].find(opt => opt.value === data)
 				inputTarget.value = option ? option.value : ''
-				inputTarget.dispatchEvent(new Event('change', { bubbles: true }))
+				inputTarget.dispatchEvent(new Event('change'))
 				return
 			}
 
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			this.inputTargets = this.inputTargets || []
 			this.inputTargets.forEach(inputTarget => {
 				inputTarget.value = ''
-				if (inputTarget.tagName === 'SELECT') inputTarget.dispatchEvent(new Event('change', { bubbles: true }))
+				if (inputTarget.tagName === 'SELECT') inputTarget.dispatchEvent(new Event('change'))
 			})
 			this.inputTargets = []
 		}
