@@ -2196,6 +2196,276 @@ function pictau_render_faq_group_block( string $block_content, array $block ): s
 	return pictau_format_faqs_collapsable( $inner_html, $extra_classes );
 }
 
+// =============================================================================
+//! SCHEMA.ORG: FAQPage a partir de los acordeones "pct-faqs collapsable"
+// Cada pregunta es un párrafo que empieza en <strong> y su respuesta, los bloques
+// que la siguen (misma regla que pictau_format_faqs_collapsable()). Incluye los
+// acordeones de los [pictau-blocks] insertados en el contenido y, en entradas, la
+// sección que empieza en un H2 «Preguntas frecuentes…» con preguntas en H3 y
+// respuestas en párrafos o listas. Con Yoast se
+// integra en su grafo igual que su bloque FAQ (WebPage + FAQPage, mainEntity y
+// un nodo Question por pregunta); sin Yoast se imprime un JSON-LD propio.
+// =============================================================================
+
+function pictau_faq_pairs_from_html( string $html ): array {
+	if ( '' === trim( $html ) ) {
+		return [];
+	}
+
+	$dom = new DOMDocument( '1.0', 'UTF-8' );
+	libxml_use_internal_errors( true );
+	$dom->loadHTML( '<html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>' );
+	libxml_clear_errors();
+
+	$body = $dom->getElementsByTagName( 'body' )->item( 0 );
+	if ( ! $body ) {
+		return [];
+	}
+
+	$pairs   = [];
+	$current = null;
+	foreach ( iterator_to_array( $body->childNodes ) as $node ) {
+		if ( $node->nodeType !== XML_ELEMENT_NODE ) {
+			continue;
+		}
+		if ( pictau_is_faq_question_node( $node ) ) {
+			if ( null !== $current ) {
+				$pairs[] = $current;
+			}
+			$current = [
+				'question' => trim( preg_replace( '/\s+/u', ' ', str_replace( "\u{00A0}", ' ', $node->textContent ) ) ),
+				'answer'   => '',
+			];
+		} elseif ( null !== $current ) {
+			if ( $node->nodeName === 'p' && trim( str_replace( "\u{00A0}", '', $node->textContent ) ) === '' ) {
+				continue;
+			}
+			$current['answer'] .= $dom->saveHTML( $node );
+		}
+	}
+	if ( null !== $current ) {
+		$pairs[] = $current;
+	}
+
+	return array_values(
+		array_filter(
+			$pairs,
+			fn( $pair ) => '' !== $pair['question'] && '' !== trim( wp_strip_all_tags( $pair['answer'] ) )
+		)
+	);
+}
+
+function pictau_faq_schema_items( int $post_id ): array {
+	static $cache = [];
+	if ( isset( $cache[ $post_id ] ) ) {
+		return $cache[ $post_id ];
+	}
+
+	$items   = [];
+	$visited = [ $post_id => true ];
+	$walk    = function ( array $blocks ) use ( &$walk, &$items, &$visited ) {
+		foreach ( $blocks as $block ) {
+			$name    = $block['blockName'] ?? '';
+			$classes = $block['attrs']['className'] ?? '';
+
+			if ( 'core/group' === $name && str_contains( $classes, 'pct-faqs' ) && str_contains( $classes, 'collapsable' ) ) {
+				$html = '';
+				foreach ( $block['innerBlocks'] as $inner ) {
+					$html .= render_block( $inner );
+				}
+				$items = array_merge( $items, pictau_faq_pairs_from_html( $html ) );
+				continue;
+			}
+
+			if ( 'core/shortcode' === $name && preg_match_all( '/\[pictau-blocks[^\]]*\bid=["\']?(\d+)/', (string) $block['innerHTML'], $matches ) ) {
+				foreach ( $matches[1] as $id ) {
+					$id = (int) $id;
+					if ( isset( $visited[ $id ] ) ) {
+						continue;
+					}
+					$visited[ $id ] = true;
+					$walk( parse_blocks( (string) get_post_field( 'post_content', $id ) ) );
+				}
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$walk( $block['innerBlocks'] );
+			}
+		}
+	};
+	$blocks = parse_blocks( (string) get_post_field( 'post_content', $post_id ) );
+	$walk( $blocks );
+	$items = array_merge( $items, pictau_faq_pairs_from_heading_section( $blocks ) );
+
+	$cache[ $post_id ] = $items;
+	return $items;
+}
+
+function pictau_faq_pairs_from_heading_section( array $blocks ): array {
+	$pairs   = [];
+	$inside  = false;
+	$current = null;
+	foreach ( $blocks as $block ) {
+		$name = $block['blockName'] ?? '';
+		if ( '' === $name ) {
+			continue;
+		}
+		$level = (int) ( $block['attrs']['level'] ?? 2 );
+		$text  = 'core/heading' === $name ? trim( preg_replace( '/\s+/u', ' ', str_replace( "\u{00A0}", ' ', html_entity_decode( wp_strip_all_tags( render_block( $block ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) ) : '';
+
+		if ( ! $inside ) {
+			$inside = 'core/heading' === $name && $level <= 2 && false !== mb_stripos( $text, 'preguntas frecuentes' );
+			continue;
+		}
+		if ( 'core/heading' === $name && $level <= 2 ) {
+			break;
+		}
+		if ( 'core/heading' === $name ) {
+			if ( null !== $current ) {
+				$pairs[] = $current;
+			}
+			$current = [ 'question' => $text, 'answer' => '' ];
+			continue;
+		}
+		if ( null === $current ) {
+			continue;
+		}
+		if ( ! in_array( $name, [ 'core/paragraph', 'core/list' ], true ) ) {
+			break;
+		}
+		if ( '' !== trim( str_replace( "\u{00A0}", '', wp_strip_all_tags( render_block( $block ) ) ) ) ) {
+			$current['answer'] .= render_block( $block );
+		}
+	}
+	if ( null !== $current ) {
+		$pairs[] = $current;
+	}
+
+	return array_values( array_filter( $pairs, fn( $pair ) => '' !== $pair['question'] && '' !== trim( wp_strip_all_tags( $pair['answer'] ) ) ) );
+}
+
+function pictau_faq_schema_answer_html( string $html ): string {
+	$allowed = [
+		'h1' => [], 'h2' => [], 'h3' => [], 'h4' => [], 'h5' => [], 'h6' => [],
+		'br' => [], 'ol' => [], 'ul' => [], 'li' => [], 'p' => [], 'div' => [],
+		'b' => [], 'strong' => [], 'i' => [], 'em' => [],
+		'a' => [ 'href' => true ],
+	];
+	$html = str_replace( [ '&nbsp;', "\u{00A0}" ], ' ', $html );
+	return trim( preg_replace( [ '/\s+/u', '/\s+(<\/(?:p|li)>)/u' ], [ ' ', '$1' ], wp_kses( $html, $allowed ) ) );
+}
+
+if (
+	class_exists( 'Yoast\WP\SEO\Generators\Schema\Abstract_Schema_Piece' )
+	&& ! class_exists( 'Pictau_FAQ_Schema_Piece' )
+) {
+
+	class Pictau_FAQ_Schema_Piece extends \Yoast\WP\SEO\Generators\Schema\Abstract_Schema_Piece {
+
+		/** @var string */
+		public $identifier = 'pictau-faq';
+
+		/** @var array */
+		private $items = [];
+
+		public function is_needed() {
+			if ( ! is_singular() || ! empty( $this->context->blocks['yoast/faq-block'] ) ) {
+				return false;
+			}
+
+			$this->items = pictau_faq_schema_items( (int) get_queried_object_id() );
+			if ( ! $this->items ) {
+				return false;
+			}
+
+			if ( ! is_array( $this->context->schema_page_type ) ) {
+				$this->context->schema_page_type = [ $this->context->schema_page_type ];
+			}
+			$this->context->schema_page_type[] = 'FAQPage';
+
+			$ids = [];
+			foreach ( array_keys( $this->items ) as $index ) {
+				$ids[] = [ '@id' => $this->question_url( $index ) ];
+			}
+			$this->context->main_entity_of_page = $ids;
+
+			return true;
+		}
+
+		public function generate() {
+			$graph = [];
+			foreach ( $this->items as $index => $item ) {
+				$url     = $this->question_url( $index );
+				$graph[] = $this->helpers->schema->language->add_piece_language(
+					[
+						'@type'          => 'Question',
+						'@id'            => $url,
+						'position'       => $index + 1,
+						'url'            => $url,
+						'name'           => $item['question'],
+						'answerCount'    => 1,
+						'acceptedAnswer' => $this->helpers->schema->language->add_piece_language(
+							[
+								'@type' => 'Answer',
+								'text'  => pictau_faq_schema_answer_html( $item['answer'] ),
+							]
+						),
+					]
+				);
+			}
+			return $graph;
+		}
+
+		private function question_url( int $index ): string {
+			$base = $this->context->canonical ? $this->context->canonical : get_permalink();
+			return $base . '#faq-' . ( $index + 1 );
+		}
+	}
+}
+
+add_filter(
+	'wpseo_schema_graph_pieces',
+	function ( $pieces, $context ) {
+		if ( class_exists( 'Pictau_FAQ_Schema_Piece' ) ) {
+			$pieces[] = new Pictau_FAQ_Schema_Piece();
+		}
+		return $pieces;
+	},
+	11,
+	2
+);
+
+add_action(
+	'wp_head',
+	function () {
+		if ( defined( 'WPSEO_VERSION' ) || ! is_singular() ) {
+			return;
+		}
+		$items = pictau_faq_schema_items( (int) get_queried_object_id() );
+		if ( ! $items ) {
+			return;
+		}
+		$questions = [];
+		foreach ( $items as $item ) {
+			$questions[] = [
+				'@type'          => 'Question',
+				'name'           => $item['question'],
+				'acceptedAnswer' => [
+					'@type' => 'Answer',
+					'text'  => pictau_faq_schema_answer_html( $item['answer'] ),
+				],
+			];
+		}
+		$data = [
+			'@context'   => 'https://schema.org',
+			'@type'      => 'FAQPage',
+			'url'        => get_permalink(),
+			'mainEntity' => $questions,
+		];
+		echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+	}
+);
+
 add_filter( 'render_block_core/group', 'pictau_render_group_link_block', 20, 2 );
 
 function pictau_render_group_link_block( string $block_content, array $block ): string {

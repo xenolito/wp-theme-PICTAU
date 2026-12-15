@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.30.1
+- **Versión:** 7.31.0
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -302,6 +302,19 @@ La portada emite un nodo `schema.org/Service` en el grafo JSON-LD de Yoast para 
 | `mainEntityOfPage` | Referencia al nodo `WebPage` de Yoast |
 
 Requiere la misma configuración de **Representación del sitio → Organización** que el nodo `Product` (ver sección anterior).
+
+### Datos estructurados — Schema.org FAQPage
+
+Cualquier página o entrada con preguntas frecuentes emite `FAQPage` automáticamente, sin configurar nada en el editor. Las preguntas salen de:
+
+- **Acordeones `pct-faqs collapsable`** del contenido, también los que van dentro de un `[pictau-blocks id="…"]`. Pregunta: párrafo que empieza en negrita. Respuesta: los bloques que la siguen hasta la siguiente pregunta (la misma regla que usa el acordeón).
+- **Sección «Preguntas frecuentes»** (habitual en las entradas): un H2 que contenga «Preguntas frecuentes», con cada pregunta en un H3 y su respuesta en los párrafos o listas siguientes. Termina en el siguiente H2 o en el primer bloque que no sea párrafo ni lista (p. ej. una tarjeta CTA).
+
+**Con Yoast SEO** se integra en su grafo igual que su bloque FAQ: el nodo `WebPage` pasa a `["WebPage","FAQPage"]`, su `mainEntity` lista las preguntas y cada una es un nodo `Question` con `acceptedAnswer` (`@id` `<url>#faq-<n>`). Si la página usa el bloque FAQ de Yoast, se respeta el suyo. **Sin Yoast** se imprime un `<script type="application/ld+json">` con un `FAQPage` independiente.
+
+Las respuestas conservan solo el HTML que admite Google (párrafos, listas, encabezados, negritas, cursivas y enlaces).
+
+**Implementación:** `theme/inc/utilities.php` — `pictau_faq_schema_items()` y la clase `Pictau_FAQ_Schema_Piece`.
 
 ### Títulos SEO — Jerarquía de categorías (Yoast)
 
