@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				triggerstart = null,
 				markers = false,
 				nextanim = false, // next animation to play after this one: '.selector' or '.selector, 1.5' where 1.5 is seconds to wait after completion
-				after = false, // keeps its own trigger but never starts before another element: '.selector' or '.selector, 0.6' where 0.6 is seconds since that element started. Several options separated by ';', each optionally prefixed by a media query in parentheses: the first one that matches is used ('(min-width: 1100px) .a, 0; .b, 0.3')
+				after = false, // keeps its own trigger but never starts before another element: '.selector' or '.selector, 0.6' where 0.6 is seconds since that element started. Several options separated by ';', each optionally prefixed by a media query in parentheses: the first one that matches is used ('(min-width: 1100px) .a, 0; .b, 0.3'). It does not wait for an element that is already above the viewport
 				callback = false, // callback function to call after animation complete
 				slideamount = 100,
 				scalestart = 3, // blurIn: initial scale per character before animating to 1
@@ -259,9 +259,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		afterRemaining = () => {
 			const option = this.currentAfter()
-			const previous = option?.element?.headerAnimation
 			if (!option?.element) return 0
-			if (!previous) return Infinity
+			// No se espera a un elemento que ya quedó por encima del viewport (salto
+			// de scroll, recarga a mitad de página): su animación no se ve y, si el
+			// IntersectionObserver no llegó a instanciarlo, nunca arrancaría y
+			// bloquearía para siempre a este elemento y a los que lo esperan.
+			const rect = option.element.getBoundingClientRect()
+			if (rect.bottom <= 0) return 0
+			const previous = option.element.headerAnimation
+			if (!previous) return rect.top < window.innerHeight ? Infinity : 0
 			if (!previous.timeLine) return 0
 			if (previous.startedAt === null) return Infinity
 			return option.delay - (performance.now() - previous.startedAt) / 1000

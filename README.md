@@ -2,7 +2,7 @@
 
 Tema WordPress personalizado (marca blanca). Diseñado para proyectos a medida con soporte para catálogos de productos, CPTs via Pods, animaciones GSAP y un sistema de bloques Gutenberg extendido.
 
-- **Versión:** 7.30.0
+- **Versión:** 7.30.1
 - **Text domain:** `pictau`
 - **Stack:** PHP 8+, WordPress 6+, TailwindCSS 3, esbuild, PostCSS
 
@@ -1371,7 +1371,7 @@ Sirve para listas de bloques altos (pasos, cards en columna) en las que el prime
 <div class="paso paso-3" data-anim_any data-anim_any_after=".paso-2, 0.6">…</div>
 ```
 
-Si el elemento de `<selector>` no tiene `data-anim_any` se ignora; si no se anima por su `matchmedia`, no se espera.
+Si el elemento de `<selector>` no tiene `data-anim_any` se ignora; si no se anima por su `matchmedia`, no se espera. Tampoco se espera a un elemento que ya ha quedado por encima del viewport (salto de scroll, enlace a un ancla o recarga a mitad de página): el que está a la vista entra igualmente.
 
 **Según el layout:** si el elemento anterior en el orden de lectura cambia con el ancho (p. ej. una columna lateral que en móvil queda encima), se pueden dar varias opciones separadas por `;`, cada una con una media query opcional delante. Se usa la primera que encaje en el momento de arrancar:
 
