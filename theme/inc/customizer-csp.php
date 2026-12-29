@@ -572,7 +572,9 @@ final class Pictau_CSP_Manager {
 # mismo dominio — sin frame-src se bloquea el iframe aunque script-src ya permita cargar
 # api.js (detectado en producción de balanzia, 2026-09-23).
 # Opcional (descomenta si se usa el shortcode rive-player): WASM de Rive — añade
-# https://cdn.jsdelivr.net https://unpkg.com a script-src/connect-src.
+# https://cdn.jsdelivr.net https://unpkg.com a script-src/connect-src y 'wasm-unsafe-eval' a script-src.
+# La política pública no incluye 'unsafe-eval': añádelo a script-src solo si el contenedor
+# de GTM usa variables de JavaScript personalizado.
 # El directorio de subida de medios (wp_upload_dir(), calculado en runtime porque puede
 # ser el "xen_media" de este tema, el "wp-content/uploads" por defecto de WP, o cualquier
 # otro configurado en Ajustes > Multimedia) necesita Cross-Origin-Resource-Policy
@@ -591,7 +593,7 @@ SetEnvIf Request_URI "^/wp-login\\.php" csp_admin
 SetEnvIf Request_URI "^{$media_path_regex}" pct_public_media
 {$fluent_booking_setenvif}
 # Publico
-Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://challenges.cloudflare.com{$own_domains_suffix}; style-src 'self' 'unsafe-inline'{$own_domains_suffix}; img-src 'self' data: https://i.ytimg.com https://secure.gravatar.com https://www.googletagmanager.com https://www.google.com https://*.doubleclick.net{$own_domains_suffix}; font-src 'self' data:{$own_domains_suffix}; connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://www.google.com https://*.doubleclick.net https://www.googleadservices.com https://www.google.es; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';" env=!csp_admin
+Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com{$own_domains_suffix}; style-src 'self' 'unsafe-inline'{$own_domains_suffix}; img-src 'self' data: https://i.ytimg.com https://secure.gravatar.com https://www.googletagmanager.com https://www.google.com https://*.doubleclick.net{$own_domains_suffix}; font-src 'self' data:{$own_domains_suffix}; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://www.google.com https://*.doubleclick.net https://www.googleadservices.com https://www.google.es; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';" env=!csp_admin
 
 # wp-admin / wp-login: mas permisiva, area autenticada
 Header set Content-Security-Policy "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https: blob:; font-src 'self' data: https:; connect-src 'self' https: wss: blob:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';" env=csp_admin
